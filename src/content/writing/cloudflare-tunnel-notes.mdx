@@ -1,0 +1,81 @@
+---
+title: 'Cloudflare Tunnel 的部署手记'
+subtitle: '不开端口、不配证书，让内网服务安全地出现在公网上。'
+date: 2026-11-08
+tags: ['Infrastructure', 'Cloudflare', 'Networking']
+featured: true
+demo: true
+accent: mint
+sketch: tunnel
+---
+
+<Callout type="note" title="Demo · 排版示例">
+  这篇文章用于测试排版与交互组件，**不代表真实的部署记录**。命令与配置为示意，部署前请以官方文档为准。
+</Callout>
+
+## 为什么不用端口转发
+
+传统做法是在路由器上开一个端口，再配一份证书。问题是：
+
+- 端口暴露在公网，每天都有人来敲门。
+- 证书要自己续，忘了就整站挂掉。
+- 家里 IP 会变，还得挂一个动态 DNS。
+
+Tunnel 的思路是反过来的：**不开放任何入站端口**，由内网主动向外建立连接。
+
+<Figure caption="图 1 · 出站连接代替入站端口（Demo）">
+  <Sketch name="tunnel" label="Tunnel 出站连接示意" />
+</Figure>
+
+## 部署步骤
+
+### 1. 登录并创建隧道
+
+```bash
+cloudflared tunnel login
+cloudflared tunnel create my-service
+```
+
+### 2. 写配置
+
+```yaml
+tunnel: my-service
+credentials-file: /etc/cloudflared/my-service.json
+
+ingress:
+  - hostname: demo.example.com
+    service: http://localhost:8080
+  - service: http_status:404
+```
+
+### 3. 绑定域名并启动
+
+```bash
+cloudflared tunnel route dns my-service demo.example.com
+cloudflared tunnel run my-service
+```
+
+<Callout type="tip" title="Tip">
+  最后那条 <code>http_status:404</code> 不是可选的。没有它，所有未匹配的请求都会落到第一个服务上。
+</Callout>
+
+## 验证
+
+改完之后的验证顺序：
+
+1. 在本地 `curl localhost:8080`，确认服务本身是通的。
+2. 访问绑定好的域名，确认边缘节点能回到本地。
+3. 看 `cloudflared` 日志，确认没有连接被重置。
+
+## 常见问题
+
+| 现象 | 可能原因 | 处理 |
+| --- | --- | --- |
+| 502 | 本地服务没起来 | 先在本地 <code>curl localhost:8080</code> |
+| 域名打不开 | DNS 记录没生效 | 检查 <code>route dns</code> 是否成功 |
+| 偶发超时 | 本地网络抖动 | 看 <code>cloudflared</code> 日志 |
+
+## 小结
+
+Tunnel 把「暴露服务」这件事从网络层挪到了应用层：不进端口，证书自动续，配置是一份 YAML。
+代价是多了一层依赖，排查问题时要多看一个日志。

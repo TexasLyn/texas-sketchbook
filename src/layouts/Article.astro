@@ -1,0 +1,162 @@
+---
+import Base from './Base.astro';
+import Toc from '../components/Toc.astro';
+import ReadingProgress from '../components/ReadingProgress.astro';
+import PostNav from '../components/PostNav.astro';
+import Tag from '../components/Tag.astro';
+import Callout from '../components/Callout.astro';
+import Figure from '../components/Figure.astro';
+import Fold from '../components/Fold.astro';
+import Sketch from '../components/Sketch.astro';
+import LatencyRace from '../components/LatencyRace.astro';
+import TransformPlayground from '../components/TransformPlayground.astro';
+import { formatDate, readingTime, accentFor } from '../lib/format';
+import type { Writing } from '../lib/content';
+import 'katex/dist/katex.min.css';
+
+interface Props {
+  entry: Writing;
+  headings: { depth: number; slug: string; text: string }[];
+  prev?: Writing | null;
+  next?: Writing | null;
+  Content: any;
+}
+
+const { entry, headings, prev = null, next = null, Content } = Astro.props;
+const { title, subtitle, date, updated, tags, demo } = entry.data;
+
+const components = {
+  Callout,
+  Figure,
+  Fold,
+  Sketch,
+  LatencyRace,
+  TransformPlayground,
+};
+---
+
+<Base title={title} description={subtitle} type="article">
+  <ReadingProgress />
+
+  <article class="article">
+    <div class="wrap">
+      <header class="article__head">
+        <a class="article__back" href="/writing">← Writing</a>
+        <h1 class="article__title">{title}</h1>
+        {subtitle && <p class="article__deck">{subtitle}</p>}
+
+        <div class="article__meta">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          <span>·</span>
+          <span>{readingTime(entry.body)} min read</span>
+          {updated && (
+            <>
+              <span>·</span>
+              <span>更新于 {formatDate(updated)}</span>
+            </>
+          )}
+          {demo && <span class="badge-demo">Demo</span>}
+        </div>
+
+        <div class="article__tags">
+          {tags.map((tag, i) => (
+            <Tag label={tag} accent={accentFor(i)} />
+          ))}
+        </div>
+      </header>
+
+      <div class="article__grid">
+        <div class="article__body prose">
+          <Content components={components} />
+        </div>
+
+        <Toc headings={headings} />
+      </div>
+
+      <footer class="article__foot">
+        <PostNav prev={prev} next={next} />
+      </footer>
+    </div>
+  </article>
+</Base>
+
+<script>
+  import { initMermaid, rerenderMermaid } from '../scripts/mermaid';
+
+  type Observer = IntersectionObserver | null;
+  const win = window as unknown as { __tocObserver?: Observer };
+
+  function setupCopyButtons() {
+    document.querySelectorAll('.prose pre').forEach((node) => {
+      const pre = node as HTMLElement;
+      if (pre.dataset.bound) return;
+      pre.dataset.bound = '1';
+
+      const code = pre.querySelector('code');
+      if (!code) return;
+
+      const lang = pre.getAttribute('data-language');
+      if (lang) pre.setAttribute('data-lang', lang);
+
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'copy-btn';
+      button.textContent = 'Copy';
+
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(code.textContent || '');
+          button.textContent = 'Copied';
+        } catch {
+          button.textContent = 'Failed';
+        }
+        window.setTimeout(() => {
+          button.textContent = 'Copy';
+        }, 1600);
+      });
+
+      pre.appendChild(button);
+    });
+  }
+
+  function setupTocHighlight() {
+    if (win.__tocObserver) {
+      win.__tocObserver.disconnect();
+      win.__tocObserver = null;
+    }
+
+    const links = Array.from(document.querySelectorAll('[data-toc-link]')) as HTMLAnchorElement[];
+    if (!links.length) return;
+
+    const targets = links
+      .map((link) => document.getElementById((link.getAttribute('href') || '').slice(1)))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (!targets.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const id = '#' + entry.target.id;
+          links.forEach((link) => {
+            link.setAttribute('aria-current', link.getAttribute('href') === id ? 'true' : 'false');
+          });
+        });
+      },
+      { rootMargin: '-90px 0px -70% 0px' },
+    );
+
+    targets.forEach((target) => observer.observe(target));
+    win.__tocObserver = observer;
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    setupCopyButtons();
+    setupTocHighlight();
+    void initMermaid();
+  });
+
+  document.addEventListener('themechange', () => {
+    void rerenderMermaid();
+  });
+</script>

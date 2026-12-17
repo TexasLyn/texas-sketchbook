@@ -1,0 +1,16 @@
+---
+import { site } from '../config';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="wrap site-footer__inner">
+    <p class="site-footer__copy">© {year} {site.author} · {site.title}</p>
+    <nav class="site-footer__links" aria-label="外部链接">
+      <a class="link" href={site.links.github} rel="me noopener">GitHub</a>
+      <a class="link" href="/rss.xml">RSS</a>
+      <a class="link" href={site.links.home}>个人主页</a>
+    </nav>
+  </div>
+</footer>

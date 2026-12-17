@@ -1,0 +1,103 @@
+---
+interface Props {
+  before?: number;
+  after?: number;
+  beforeLabel?: string;
+  afterLabel?: string;
+  title?: string;
+}
+
+const {
+  before = 26700,
+  after = 633,
+  beforeLabel = '重构前',
+  afterLabel = '重构后',
+  title = '同一条链路，两种走法',
+} = Astro.props;
+
+const max = Math.max(before, after);
+const base = 2600;
+const widthFor = (value: number) => ((value / max) * 100).toFixed(2) + '%';
+const durationFor = (value: number) => Math.round((value / max) * base) + 'ms';
+const fmt = (ms: number) =>
+  ms >= 1000 ? (ms / 1000).toFixed(ms % 1000 === 0 ? 0 : 1) + ' s' : ms + ' ms';
+---
+
+<div class="widget rough" data-race>
+  <p class="widget__title">{title}</p>
+
+  <div class="race">
+    <div class="race__row">
+      <span>{beforeLabel}</span>
+      <div class="race__track">
+        <div
+          class="race__bar"
+          style={'--bar-w: ' + widthFor(before) + '; --bar-dur: ' + durationFor(before) + '; --bar-bg: var(--ink-2)'}
+        ></div>
+      </div>
+      <span class="race__value">{fmt(before)}</span>
+    </div>
+
+    <div class="race__row">
+      <span>{afterLabel}</span>
+      <div class="race__track">
+        <div
+          class="race__bar"
+          style={'--bar-w: ' + widthFor(after) + '; --bar-dur: ' + durationFor(after) + '; --bar-bg: var(--mint-ink)'}
+        ></div>
+      </div>
+      <span class="race__value">{fmt(after)}</span>
+    </div>
+  </div>
+
+  <noscript>
+    <style>
+      .race__bar { transform: scaleX(1) !important; }
+    </style>
+  </noscript>
+
+  <button type="button" class="widget__btn" data-race-replay>再跑一次</button>
+  <p class="widget__hint">
+    两条进度条同速前进，长度按真实耗时比例（{fmt(before)} : {fmt(after)}）。Demo 数据。
+  </p>
+</div>
+
+<script>
+  function play(root: HTMLElement) {
+    const bars = root.querySelectorAll('.race__bar');
+    bars.forEach((bar) => {
+      const el = bar as HTMLElement;
+      el.style.transition = 'none';
+      el.style.transform = 'scaleX(0)';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          el.style.transition = '';
+          el.style.transform = 'scaleX(1)';
+        });
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('[data-race]').forEach((node) => {
+      const root = node as HTMLElement;
+      if (root.dataset.bound) return;
+      root.dataset.bound = '1';
+
+      const replay = root.querySelector('[data-race-replay]');
+      if (replay) replay.addEventListener('click', () => play(root));
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            play(root);
+            observer.disconnect();
+          });
+        },
+        { threshold: 0.35 },
+      );
+      observer.observe(root);
+    });
+  });
+</script>

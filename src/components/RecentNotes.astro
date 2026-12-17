@@ -1,0 +1,67 @@
+---
+import type { Note } from '../lib/content';
+import { formatDate, excerpt, accentFor } from '../lib/format';
+import Tag from './Tag.astro';
+import Doodle from './Doodle.astro';
+
+interface Props {
+  notes: Note[];
+  limit?: number;
+  heading?: string;
+  sub?: string;
+  allHref?: string;
+  allLabel?: string;
+  showHead?: boolean;
+}
+
+const {
+  notes,
+  limit = 5,
+  heading = 'Recent notes',
+  sub = '随手记 · 还没长成文章的想法',
+  allHref = '/notes',
+  allLabel = 'All notes',
+  showHead = true,
+} = Astro.props;
+
+const shown = notes.slice(0, limit);
+---
+
+<section class="section section--tight">
+  <div class="wrap">
+    {showHead && (
+      <div class="section__head">
+        <h2 class="section__title">{heading}</h2>
+        <p class="section__note">{sub}</p>
+        {allLabel && (
+          <a class="section__link link-arrow" href={allHref}>
+            {allLabel}
+            <Doodle name="arrow" class="link-arrow__icon" draw={false} />
+          </a>
+        )}
+      </div>
+    )}
+
+    <div class="notes">
+      {shown.map((note) => (
+        <article class="note-row">
+          <time class="note-row__date" datetime={note.data.date.toISOString()}>
+            {formatDate(note.data.date)}
+          </time>
+          <div>
+            <h3 class="note-row__title">
+              <a href={'/notes/' + note.id}>{note.data.title}</a>
+            </h3>
+            <p class="note-row__excerpt">{excerpt(note.body, 120)}</p>
+            <div class="note-row__tags">
+              {note.data.demo && <span class="badge-demo">Demo</span>}
+              {note.data.tags.map((tag, i) => (
+                <Tag label={tag} accent={accentFor(i)} />
+              ))}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

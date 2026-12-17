@@ -1,0 +1,35 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+const items = headings.filter((h) => h.depth === 2 || h.depth === 3);
+---
+
+{items.length > 0 && (
+  <details class="toc" open>
+    <summary class="toc__summary">目录 · On this page</summary>
+    <nav aria-label="文章目录">
+      <ul class="toc__list">
+        {items.map((item) => (
+          <li>
+            <a
+              class={item.depth === 3 ? 'toc__link toc__link--h3' : 'toc__link'}
+              href={'#' + item.slug}
+              data-toc-link
+            >
+              {item.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+)}

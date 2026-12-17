@@ -1,0 +1,166 @@
+/* =========================================================
+   Illustrations · 文章示意图
+   统一线宽、圆头圆角、闭合形状；填充只用四个淡彩
+   ========================================================= */
+
+.sketch {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  color: var(--ink);
+}
+
+.sketch path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* --- Sketch（文章示意图） --- */
+.sketch path {
+  stroke-width: 1.8;
+}
+
+/* 窄屏：示意图保持可读字号，允许横向滚动 */
+@media (max-width: 720px) {
+  .prose figure,
+  .lead__figure {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .prose figure svg,
+  .lead__figure svg {
+    min-width: 30rem;
+  }
+}
+
+.sketch path.sk__box--plain {
+  fill: var(--scene-white);
+}
+
+.sketch path.sk__box--lavender {
+  fill: var(--lavender);
+}
+
+.sketch path.sk__box--lemon {
+  fill: var(--lemon);
+}
+
+.sketch path.sk__box--mint {
+  fill: var(--mint);
+}
+
+.sketch path.sk__box--sky {
+  fill: var(--sky);
+}
+
+.sketch path.sk__arrow {
+  stroke-width: 1.6;
+}
+
+.sketch path.sk__arrow--head {
+  fill: currentColor;
+  stroke: none;
+}
+
+.sketch path.sk__box--dashed {
+  stroke-dasharray: 6 5;
+}
+
+.sketch path.sk__arrow--i {
+  stroke: var(--mint-ink);
+}
+
+.sketch path.sk__arrow--j {
+  stroke: var(--sky-ink);
+}
+
+.sketch path.sk__dash {
+  stroke-dasharray: 5 6;
+  opacity: 0.7;
+}
+
+.sk__text {
+  font-family: var(--font-hand);
+  font-size: 13px;
+  fill: currentColor;
+  font-variation-settings: 'wght' 460, 'INFM' 55, 'BNCE' 8, 'SPAC' 0;
+}
+
+.sk__text--eyebrow {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  fill: var(--ink-3);
+  font-variation-settings: 'wght' 640, 'INFM' 40, 'BNCE' 0, 'SPAC' 20;
+}
+
+.sk__text--big {
+  font-size: 19px;
+  font-variation-settings: 'wght' 680, 'INFM' 80, 'BNCE' 25, 'SPAC' 0;
+}
+
+.sk__text--strong {
+  font-size: 14px;
+  font-variation-settings: 'wght' 620, 'INFM' 70, 'BNCE' 15, 'SPAC' 0;
+}
+
+.sk__text--note {
+  font-size: 12px;
+  fill: var(--ink-2);
+}
+
+.sk__text--small {
+  font-size: 10.5px;
+  fill: var(--ink-3);
+}
+
+/* Transform playground */
+.tp__stage {
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+  margin-inline: auto;
+  display: block;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-s);
+}
+
+.tp__grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+
+.tp__axis {
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+}
+
+.tp__ghost {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+
+.tp__shape {
+  fill: var(--lavender);
+  fill-opacity: 0.7;
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.tp__basis {
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.tp__basis--i {
+  stroke: var(--mint-ink);
+}
+
+.tp__basis--j {
+  stroke: var(--sky-ink);
+}

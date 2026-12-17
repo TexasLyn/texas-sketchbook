@@ -1,0 +1,27 @@
+---
+import Doodle from './Doodle.astro';
+
+interface Props {
+  type?: 'note' | 'tip' | 'idea' | 'careful';
+  title?: string;
+}
+
+const { type = 'note', title } = Astro.props;
+const defaults: Record<string, string> = {
+  note: 'Note',
+  tip: 'Tip',
+  idea: 'Idea',
+  careful: 'Careful',
+};
+const icons = { note: 'pencil', tip: 'check', idea: 'bulb', careful: 'spiral' } as const;
+---
+
+<aside class="callout rough" data-type={type}>
+  <p class="callout__title">
+    <Doodle name={icons[type]} draw={false} />
+    <span>{title ?? defaults[type]}</span>
+  </p>
+  <div class="callout__body">
+    <slot />
+  </div>
+</aside>

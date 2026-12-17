@@ -1,0 +1,17 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+
+# font sources (downloaded on demand by scripts/subset-fonts.py)
+.font-sources/
+
+# env / editor
+.env
+.env.*
+.DS_Store
+
+# local design review screenshots (21MB, not site assets)
+docs/screenshots/

@@ -1,0 +1,15 @@
+---
+interface Props {
+  label: string;
+  accent?: 'lavender' | 'lemon' | 'mint' | 'sky';
+  href?: string;
+}
+
+const { label, accent = 'lavender', href } = Astro.props;
+---
+
+{href ? (
+  <a class="tag" data-accent={accent} href={href}>{label}</a>
+) : (
+  <span class="tag" data-accent={accent}>{label}</span>
+)}

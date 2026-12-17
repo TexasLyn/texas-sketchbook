@@ -1,0 +1,160 @@
+/* =========================================================
+   Design spec page (/design)
+   ========================================================= */
+
+.spec-section {
+  padding-block: var(--space-6);
+  border-top: 1px dashed var(--rule-2);
+}
+
+.spec-section:first-of-type {
+  border-top: 0;
+}
+
+.spec-section__title {
+  font-size: var(--step-3);
+  margin-bottom: var(--space-2);
+}
+
+.spec-section__note {
+  color: var(--ink-2);
+  font-size: var(--step--1);
+  max-width: 52ch;
+  margin-bottom: var(--space-5);
+}
+
+.axis-play {
+  position: relative;
+  padding: var(--space-5);
+  background: var(--paper-2);
+  border-radius: var(--radius-m);
+  margin-bottom: var(--space-5);
+}
+
+.axis-play__sample {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3.6vw, 2.4rem);
+  line-height: 1.25;
+  margin-bottom: var(--space-4);
+  font-variation-settings: 'wght' 500, 'INFM' 50, 'BNCE' 20, 'SPAC' 0;
+}
+
+.axis-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+}
+
+.axis-card {
+  padding: var(--space-3) var(--space-4);
+  border: 1px dashed var(--rule-2);
+  border-radius: var(--radius-s);
+  background: var(--paper);
+}
+
+.axis-card__meta {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  margin-bottom: var(--space-2);
+}
+
+.axis-card__sample {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.3;
+}
+
+.type-scale {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.type-scale__row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: baseline;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px dashed var(--rule);
+}
+
+.type-scale__label {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+}
+
+.font-compare__label {
+  font-family: var(--font-hand);
+  font-size: var(--step--1);
+  color: var(--ink-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.font-toggle {
+  display: inline-flex;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+}
+
+.font-toggle button {
+  padding: 0.25rem 0.75rem;
+  font-family: var(--font-hand);
+  font-size: var(--step--1);
+  background: var(--paper);
+  border: 1.5px solid var(--rule-2);
+  border-radius: 8px 11px 9px 12px / 11px 8px 12px 9px;
+  cursor: pointer;
+}
+
+.font-toggle button[aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--lemon);
+}
+
+.longform {
+  padding: var(--space-5);
+  background: var(--paper-2);
+  border-radius: var(--radius-m);
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  max-width: 42rem;
+}
+
+.longform[data-font='wenkai'] {
+  font-family: 'Inter', 'LXGW WenKai', sans-serif;
+}
+
+.longform[data-font='noto'] {
+  font-family: 'Inter', 'Noto Sans SC', sans-serif;
+}
+
+.spec-demo {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+}
+
+.spec-demo__col {
+  display: grid;
+  gap: var(--space-3);
+  align-content: start;
+}
+
+.spec-note {
+  font-family: var(--font-hand);
+  font-size: var(--step--1);
+  color: var(--ink-3);
+}
+
+.motion-list {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  color: var(--ink-2);
+  max-width: 52ch;
+}

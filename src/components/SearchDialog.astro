@@ -1,0 +1,175 @@
+---
+import Doodle from './Doodle.astro';
+---
+
+<dialog class="search" id="search-dialog" aria-label="搜索">
+  <div class="search__panel rough">
+    <div class="search__head">
+      <Doodle name="search" draw={false} />
+      <input
+        class="search__input"
+        id="search-input"
+        type="search"
+        placeholder="搜索文章、笔记、标签…"
+        autocomplete="off"
+        spellcheck="false"
+        aria-label="搜索关键词"
+      />
+      <button type="button" class="search__close" data-search-close>Esc</button>
+    </div>
+    <div class="search__results" id="search-results" aria-live="polite"></div>
+    <p class="search__hint" id="search-hint">输入关键词开始搜索 · ⌘K 打开 · Esc 关闭</p>
+  </div>
+</dialog>
+
+<script>
+  type PagefindResult = {
+    url: string;
+    excerpt?: string;
+    meta?: { title?: string };
+  };
+
+  type PagefindSearch = {
+    results: { data: () => Promise<PagefindResult> }[];
+  };
+
+  type Pagefind = {
+    init?: () => Promise<void>;
+    options?: (opts: Record<string, unknown>) => Promise<void>;
+    debouncedSearch?: (query: string) => Promise<PagefindSearch>;
+    search?: (query: string) => Promise<PagefindSearch>;
+  };
+
+  const DEFAULT_HINT = '输入关键词开始搜索 · ⌘K 打开 · Esc 关闭';
+  let pagefind: Pagefind | null = null;
+  let loading: Promise<Pagefind> | null = null;
+
+  async function loadPagefind(): Promise<Pagefind> {
+    if (pagefind) return pagefind;
+    if (!loading) {
+      loading = (async () => {
+        const url = '/pagefind/pagefind.js';
+        const mod = (await import(/* @vite-ignore */ url)) as Pagefind;
+        if (mod.init) await mod.init();
+        if (mod.options) await mod.options({ excerptLength: 24 });
+        return mod;
+      })();
+    }
+    pagefind = await loading;
+    return pagefind;
+  }
+
+  function escapeHtml(value: string): string {
+    return value.replace(/[&<>"']/g, (ch) => {
+      if (ch === '&') return '&amp;';
+      if (ch === '<') return '&lt;';
+      if (ch === '>') return '&gt;';
+      if (ch === '"') return '&quot;';
+      return '&#39;';
+    });
+  }
+
+  function renderResults(items: PagefindResult[]) {
+    const box = document.getElementById('search-results');
+    if (!box) return;
+    box.innerHTML = '';
+    items.forEach((item) => {
+      const link = document.createElement('a');
+      link.className = 'search__result';
+      link.href = item.url;
+
+      const title = document.createElement('span');
+      title.className = 'search__result-title';
+      title.textContent = (item.meta && item.meta.title) || item.url;
+
+      const excerpt = document.createElement('span');
+      excerpt.className = 'search__result-excerpt';
+      // pagefind 的摘要里只带 <mark> 高亮，先转义再放行这两个标签
+      excerpt.innerHTML = escapeHtml(item.excerpt || '')
+        .replace(/&lt;mark&gt;/g, '<mark>')
+        .replace(/&lt;\/mark&gt;/g, '</mark>');
+
+      link.append(title, excerpt);
+      box.appendChild(link);
+    });
+  }
+
+  function setHint(text: string) {
+    const hint = document.getElementById('search-hint');
+    if (hint) hint.textContent = text;
+  }
+
+  async function runSearch(query: string) {
+    if (!query.trim()) {
+      renderResults([]);
+      setHint(DEFAULT_HINT);
+      return;
+    }
+    try {
+      const pf = await loadPagefind();
+      const search = pf.debouncedSearch || pf.search;
+      if (!search) throw new Error('pagefind search unavailable');
+      const res = await search(query);
+      const items = await Promise.all(res.results.slice(0, 8).map((r) => r.data()));
+      renderResults(items);
+      setHint(items.length ? '找到 ' + res.results.length + ' 条结果' : '没有找到相关内容，换个词试试？');
+    } catch {
+      renderResults([]);
+      setHint('搜索索引在构建后生成：npm run build && npm run preview');
+    }
+  }
+
+  function openSearch() {
+    const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    if (!dialog || !input) return;
+    if (!dialog.open) dialog.showModal();
+    input.focus();
+    input.select();
+    loadPagefind().catch(() => {});
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const dialog = document.getElementById('search-dialog') as HTMLDialogElement | null;
+    const input = document.getElementById('search-input') as HTMLInputElement | null;
+    if (!dialog || !input) return;
+
+    document.querySelectorAll('[data-search-open]').forEach((button) => {
+      const el = button as HTMLElement;
+      if (el.dataset.bound) return;
+      el.dataset.bound = '1';
+      el.addEventListener('click', openSearch);
+    });
+
+    document.querySelectorAll('[data-search-close]').forEach((button) => {
+      const el = button as HTMLElement;
+      if (el.dataset.bound) return;
+      el.dataset.bound = '1';
+      el.addEventListener('click', () => dialog.close());
+    });
+
+    if (!dialog.dataset.bound) {
+      dialog.dataset.bound = '1';
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) dialog.close();
+      });
+      input.addEventListener('input', () => {
+        runSearch(input.value);
+      });
+      input.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter') return;
+        const first = document.querySelector('#search-results a') as HTMLAnchorElement | null;
+        if (first) {
+          event.preventDefault();
+          window.location.href = first.href;
+        }
+      });
+      document.addEventListener('keydown', (event) => {
+        if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+          event.preventDefault();
+          openSearch();
+        }
+      });
+    }
+  });
+</script>

@@ -1,0 +1,78 @@
+---
+import type { Writing } from '../lib/content';
+import { formatDate, readingTime, accentFor } from '../lib/format';
+import Tag from './Tag.astro';
+import Sketch from './Sketch.astro';
+import Doodle from './Doodle.astro';
+
+interface Props {
+  posts: Writing[];
+}
+
+const { posts } = Astro.props;
+const [lead, ...rest] = posts;
+---
+
+<section class="section">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="section__title">Featured writing</h2>
+      <p class="section__note">精选文章 · 写得长一点的那几篇</p>
+      <a class="section__link link-arrow" href="/writing">
+        All writing
+        <Doodle name="arrow" class="link-arrow__icon" draw={false} />
+      </a>
+    </div>
+
+    {lead && (
+      <div class="featured">
+        <article class="lead rough">
+          <div class="lead__meta">
+            <time datetime={lead.data.date.toISOString()}>{formatDate(lead.data.date)}</time>
+            <span>·</span>
+            <span>{readingTime(lead.body)} min read</span>
+            {lead.data.demo && <span class="badge-demo">Demo</span>}
+          </div>
+
+          <h3 class="lead__title">
+            <a href={'/writing/' + lead.id}>{lead.data.title}</a>
+          </h3>
+
+          {lead.data.subtitle && <p class="lead__deck">{lead.data.subtitle}</p>}
+
+          {lead.data.sketch && (
+            <div class="lead__figure">
+              <Sketch name={lead.data.sketch} label={lead.data.title} />
+            </div>
+          )}
+
+          <div class="lead__tags">
+            {lead.data.tags.map((tag, i) => (
+              <Tag label={tag} accent={accentFor(i)} />
+            ))}
+          </div>
+        </article>
+
+        <div class="featured__list">
+          {rest.map((post, i) => (
+            <article class="featured__item">
+              <span class="featured__num">{String(i + 2).padStart(2, '0')}</span>
+              <div>
+                <h3 class="featured__item-title">
+                  <a href={'/writing/' + post.id}>{post.data.title}</a>
+                </h3>
+                {post.data.subtitle && <p class="featured__item-deck">{post.data.subtitle}</p>}
+                <div class="featured__item-meta">
+                  <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+                  <span>·</span>
+                  <span>{readingTime(post.body)} min read</span>
+                  {post.data.demo && <span class="badge-demo">Demo</span>}
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</section>

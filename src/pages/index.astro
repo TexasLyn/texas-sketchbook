@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import FeaturedWriting from '../components/FeaturedWriting.astro';
+import RecentNotes from '../components/RecentNotes.astro';
+import Exploring from '../components/Exploring.astro';
+import { getWriting, getNotes } from '../lib/content';
+
+const posts = await getWriting();
+const notes = await getNotes();
+const featured = posts.filter((post) => post.data.featured);
+---
+
+<Base>
+  <Hero />
+  <FeaturedWriting posts={featured.length ? featured : posts.slice(0, 4)} />
+  <RecentNotes notes={notes} limit={5} />
+  <Exploring />
+</Base>

@@ -1,0 +1,19 @@
+---
+import Base from '../../layouts/Base.astro';
+import RecentNotes from '../../components/RecentNotes.astro';
+import { getNotes } from '../../lib/content';
+
+const notes = await getNotes();
+---
+
+<Base title="Notes" description="随手记：短笔记、技术发现与学习过程。">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="page-head__title">Notes</h1>
+      <p class="page-head__desc">
+        还没有长成文章的想法：读到的东西、踩过的坑、随手画下的图。
+      </p>
+    </header>
+  </div>
+  <RecentNotes notes={notes} limit={100} showHead={false} />
+</Base>

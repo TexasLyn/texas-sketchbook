@@ -1,0 +1,29 @@
+---
+import Doodle from './Doodle.astro';
+---
+
+<button type="button" class="icon-btn theme-toggle" data-theme-toggle aria-label="切换深色 / 浅色主题">
+  <Doodle name="moon" class="icon-moon" draw={false} />
+  <Doodle name="sun" class="icon-sun" draw={false} />
+</button>
+
+<script>
+  const root = document.documentElement;
+
+  function toggleTheme() {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    try {
+      localStorage.setItem('sketchbook-theme', next);
+    } catch {}
+    document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+      if (button.dataset.bound) return;
+      button.dataset.bound = '1';
+      button.addEventListener('click', toggleTheme);
+    });
+  });
+</script>

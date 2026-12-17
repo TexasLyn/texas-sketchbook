@@ -1,0 +1,40 @@
+---
+import Base from './Base.astro';
+import Tag from '../components/Tag.astro';
+import { formatDate, accentFor } from '../lib/format';
+import type { Note } from '../lib/content';
+
+interface Props {
+  entry: Note;
+  Content: any;
+}
+
+const { entry, Content } = Astro.props;
+const { title, date, tags, demo } = entry.data;
+---
+
+<Base title={title} type="article">
+  <article class="article">
+    <div class="wrap wrap--narrow">
+      <header class="article__head">
+        <a class="article__back" href="/notes">← Notes</a>
+        <h1 class="article__title">{title}</h1>
+        <div class="article__meta">
+          <time datetime={date.toISOString()}>{formatDate(date)}</time>
+          <span>·</span>
+          <span>note</span>
+          {demo && <span class="badge-demo">Demo</span>}
+        </div>
+        <div class="article__tags">
+          {tags.map((tag, i) => (
+            <Tag label={tag} accent={accentFor(i)} />
+          ))}
+        </div>
+      </header>
+
+      <div class="prose">
+        <Content />
+      </div>
+    </div>
+  </article>
+</Base>

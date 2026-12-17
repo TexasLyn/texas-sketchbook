@@ -1,0 +1,64 @@
+---
+import Base from '../layouts/Base.astro';
+import Doodle from '../components/Doodle.astro';
+
+const projects = [
+  {
+    title: 'Spark',
+    status: 'demo · 占位',
+    desc: '一个用于演示「架构重构如何把 26 秒压到 633 毫秒」的示例项目。这里只放排版示例，不对应真实仓库。',
+    tags: ['Architecture', 'Performance'],
+    links: [{ label: '读重构手记', href: '/writing/spark-architecture-refactor' }],
+  },
+  {
+    title: 'Personal AI Infrastructure',
+    status: 'demo · 占位',
+    desc: '把笔记、搜索、模型与工具串成一个可自托管的小型 Agent 运行环境。示例条目，用于展示卡片与链接的排版。',
+    tags: ['AI & Agents', 'Infra'],
+    links: [{ label: '读搭建笔记', href: '/writing/personal-ai-infrastructure' }],
+  },
+  {
+    title: 'texaslyn.xyz',
+    status: 'demo · 占位',
+    desc: '个人主页与本博客的入口。接入 GitHub 与 Cloudflare Pages 之后，这里会换成真实项目。',
+    tags: ['Web', 'Cloudflare'],
+    links: [{ label: '关于这个站点', href: '/about' }],
+  },
+];
+---
+
+<Base title="Projects" description="正在做的东西。">
+  <div class="wrap">
+    <header class="page-head">
+      <h1 class="page-head__title">Projects</h1>
+      <p class="page-head__desc">
+        正在做、做过、或者只是想试试的东西。当前条目为 Demo 占位，等确认视觉风格后再替换为真实项目。
+      </p>
+    </header>
+
+    <div class="projects">
+      {projects.map((project) => (
+        <article class="project rough">
+          <div class="project__head">
+            <h2 class="project__title">{project.title}</h2>
+            <span class="project__status">{project.status}</span>
+          </div>
+          <p class="project__desc">{project.desc}</p>
+          <div class="note-row__tags">
+            {project.tags.map((tag) => (
+              <span class="tag" data-accent="sky">{tag}</span>
+            ))}
+          </div>
+          <div class="project__links">
+            {project.links.map((link) => (
+              <a class="link-arrow" href={link.href}>
+                {link.label}
+                <Doodle name="arrow" class="link-arrow__icon" draw={false} />
+              </a>
+            ))}
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</Base>

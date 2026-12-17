@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import Tag from '../../components/Tag.astro';
+import { getWriting } from '../../lib/content';
+import { formatDate, readingTime, accentFor } from '../../lib/format';
+
+const posts = await getWriting();
+---
+
+<Base title="Writing" description="长文：架构、基础设施与数学笔记。">
+  <section class="wrap">
+    <header class="page-head">
+      <h1 class="page-head__title">Writing</h1>
+      <p class="page-head__desc">
+        写得长一点的东西：架构重构、基础设施手记，以及一些数学笔记。
+      </p>
+    </header>
+
+    <div class="featured__list">
+      {posts.map((post, i) => (
+        <article class="featured__item">
+          <span class="featured__num">{String(i + 1).padStart(2, '0')}</span>
+          <div>
+            <h2 class="featured__item-title">
+              <a href={'/writing/' + post.id}>{post.data.title}</a>
+            </h2>
+            {post.data.subtitle && <p class="featured__item-deck">{post.data.subtitle}</p>}
+            <div class="featured__item-meta">
+              <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+              <span>·</span>
+              <span>{readingTime(post.body)} min read</span>
+              {post.data.demo && <span class="badge-demo">Demo</span>}
+            </div>
+            <div class="note-row__tags">
+              {post.data.tags.map((tag, index) => (
+                <Tag label={tag} accent={accentFor(index)} />
+              ))}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+</Base>

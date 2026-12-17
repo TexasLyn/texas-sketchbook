@@ -1,0 +1,74 @@
+---
+title: '从 26 秒到 633 毫秒：Spark 的架构重构'
+subtitle: '把首页从「隧道 + 接口 + iframe」里搬出来，直接交给 Cloudflare Pages。'
+date: 2026-12-10
+tags: ['Architecture', 'Performance', 'Cloudflare']
+featured: true
+demo: true
+accent: lemon
+sketch: before-after
+---
+
+<Callout type="note" title="Demo · 排版示例">
+  这篇文章用于测试排版与交互组件。链路与数字来自设计稿中的示例设定，**测试条件为占位**，替换为真实记录后再发布。
+</Callout>
+
+## 起点：一次 26.7 秒的首页
+
+最早的结构是这样的：
+
+> 浏览器 → Tunnel → New API → iframe → 首页
+
+每一跳都在付时间：
+
+- **Tunnel**：多一层转发，连接要重新建立。
+- **New API**：首页要等接口返回才开始渲染。
+- **iframe**：父页面和子页面各加载一遍，脚本、样式、字体都要重复请求。
+
+<LatencyRace before={26700} after={633} />
+
+## 重构：把中间三层拿掉
+
+首页本来就是静态的，那就让它直接由边缘节点提供。
+
+<Figure caption="图 1 · 重构前后的链路对比（Demo 数据，测试条件为占位）">
+  <Sketch name="before-after" label="重构前后的链路对比" />
+</Figure>
+
+<Callout type="tip" title="先量再改">
+  去掉一层之前先确认它的时间成本。每一跳都单独量过，才知道哪一层值得动。
+</Callout>
+
+## 代码里改了什么
+
+链路从五跳变成三跳：
+
+```ts
+// 示意，不是真实代码
+const before = ['tunnel', 'new-api', 'iframe', 'home']; // 26.7 s
+const after = ['cloudflare-pages', 'home'];             // 633 ms
+```
+
+## 结果与代价
+
+| 指标 | Before | After |
+| --- | --- | --- |
+| 端到端耗时 | 26.7 s | 633 ms |
+| 链路跳数 | 5 | 3 |
+| 首页加载方式 | iframe 内嵌 | 边缘直出 |
+| 失败重试 | 整链重试 | 单个静态资源重试 |
+
+代价也有：静态化之后，内容更新要走一次部署，而不是改接口就生效。
+
+<Fold title="为什么不一开始就上 Pages">
+  <p>
+    最早的首页依赖接口返回的数据，静态化意味着要把这部分数据在构建期算好。
+    想清楚「首页到底需要多少动态数据」之后，答案其实是：几乎不需要。
+  </p>
+</Fold>
+
+## 小结
+
+1. 先量每一跳的耗时，别凭直觉。
+2. 能静态化的部分，直接交给边缘节点。
+3. 少一层转发，就少一份不确定性。

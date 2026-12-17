@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://blog.texaslyn.xyz/sitemap-index.xml

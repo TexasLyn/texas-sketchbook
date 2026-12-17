@@ -1,0 +1,54 @@
+---
+import Base from '../layouts/Base.astro';
+import Callout from '../components/Callout.astro';
+import Doodle from '../components/Doodle.astro';
+import { site } from '../config';
+---
+
+<Base title="About" description="关于 Texas's Sketchbook。">
+  <div class="wrap wrap--narrow">
+    <header class="page-head">
+      <h1 class="page-head__title">About</h1>
+      <p class="page-head__desc">关于这本数字手记，以及它为什么长这样。</p>
+    </header>
+
+    <div class="prose">
+      <Callout type="note" title="这是 V1 原型">
+        <p>
+          页面里的个人经历、项目与文章目前都是<strong>排版示例（Demo）</strong>，
+          用来确认视觉风格。等风格定下来再替换成真实内容。
+        </p>
+      </Callout>
+
+      <h2>它是什么</h2>
+      <p>
+        {site.title} 不是一份「教程列表」，而是一本摊开的手记：一半是纸和笔的质感，
+        一半是工作室的松弛，剩下一点留给工程实验——公式、图解、实验记录。
+      </p>
+      <p>
+        原则很简单：<strong>Playful, thoughtful, minimal, human.</strong>
+        动效是细节，不是主角；留白是内容，不是浪费。
+      </p>
+
+      <h2>怎么写</h2>
+      <ul>
+        <li>长文放在 <code>src/content/writing</code>，短笔记放在 <code>src/content/notes</code>。</li>
+        <li>MDX 里可以直接用 <code>Callout</code>、<code>Figure</code>、<code>Fold</code>、<code>Sketch</code> 等组件。</li>
+        <li>代码高亮、KaTeX、Mermaid 都在构建期或按需加载，页面本身尽量不发 JavaScript。</li>
+      </ul>
+
+      <h2>联系</h2>
+      <p>
+        <a class="link-arrow" href={site.links.github}>
+          GitHub
+          <Doodle name="arrow" class="link-arrow__icon" draw={false} />
+        </a>
+        <span> · </span>
+        <a class="link-arrow" href="/rss.xml">
+          RSS
+          <Doodle name="arrow" class="link-arrow__icon" draw={false} />
+        </a>
+      </p>
+    </div>
+  </div>
+</Base>

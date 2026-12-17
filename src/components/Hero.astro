@@ -1,0 +1,36 @@
+---
+import Doodle from './Doodle.astro';
+---
+
+<section class="hero">
+  <div class="wrap hero__grid">
+    <div class="hero__inner">
+      <p class="hero__eyebrow">
+        <Doodle name="pencil" draw={false} />
+        <span>digital notebook · 数字手记</span>
+      </p>
+
+      <h1 class="hero__title">
+        A little curiosity goes a <span class="hero__title-mark">long way.</span>
+      </h1>
+
+      <p class="hero__sub">
+        A sketchbook of technology, ideas, and things I'm figuring out along the way.
+      </p>
+
+      <p class="hero__zh">记录技术、灵感，以及那些尚未找到答案的问题。</p>
+
+      <div class="hero__actions">
+        <a class="link-arrow" href="/writing">
+          Read the writing
+          <Doodle name="arrow" class="link-arrow__icon" draw={false} />
+        </a>
+        <a class="link" href="/notes">Browse notes</a>
+      </div>
+    </div>
+
+    <div class="hero__scene" data-hero-scene>
+      <!-- 插画占位：等待原创角色素材，布局与响应式保持不变 -->
+    </div>
+  </div>
+</section>

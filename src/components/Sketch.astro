@@ -1,0 +1,164 @@
+---
+import { box, arrow, chain, type ChainItem } from '../lib/sketch';
+
+/**
+ * 文章示意图：统一线宽、闭合形状、统一箭头、Shantell 标注。
+ * 每个图都对应文章里真实的技术语义，不画无意义的通用流程图。
+ */
+interface Props {
+  name: 'before-after' | 'tunnel' | 'infra' | 'matrix';
+  label: string;
+  class?: string;
+}
+
+const { name, label, class: className = '' } = Astro.props;
+
+type Shape = { d: string; cls: string; delay: number; draw: boolean };
+type Text = { x: number; y: number; text: string; cls?: string; anchor?: 'start' | 'middle' | 'end' };
+
+let viewBox = '0 0 600 250';
+let shapes: Shape[] = [];
+let texts: Text[] = [];
+let step = 0;
+
+const add = (d: string, cls: string, draw = true) => {
+  shapes.push({ d, cls, delay: step * 40, draw });
+  step += 1;
+};
+
+const addArrow = (x1: number, y1: number, x2: number, y2: number, extra = '') => {
+  const [line, tip] = arrow(x1, y1, x2, y2);
+  add(line, 'sk__arrow' + extra);
+  add(tip, 'sk__arrow sk__arrow--head' + extra, false);
+};
+
+const addChain = (items: ChainItem[], x: number, y: number, h: number, gap = 20) => {
+  const row = chain(items, x, y, h, gap);
+  row.boxes.forEach((b) => {
+    const cls = b.dashed
+      ? 'sk__box sk__box--plain sk__box--dashed'
+      : 'sk__box sk__box--' + b.tone;
+    add(box(b.x, b.y, b.w, b.h), cls, !b.dashed);
+    texts.push({ x: b.x + b.w / 2, y: b.y + b.h / 2 + 4.5, text: b.label, anchor: 'middle' });
+  });
+  row.arrows.forEach(([x1, y1, x2, y2]) => addArrow(x1, y1, x2, y2));
+  return row;
+};
+
+if (name === 'before-after') {
+  viewBox = '0 0 600 250';
+
+  texts.push({ x: 18, y: 42, text: 'BEFORE', cls: 'sk__text--eyebrow' });
+  add(box(18, 52, 112, 44), 'sk__box sk__box--plain');
+  texts.push({ x: 74, y: 81, text: '26.7 s', cls: 'sk__text--big', anchor: 'middle' });
+  addChain(
+    [
+      { label: '浏览器', w: 70 },
+      { label: 'Tunnel', w: 70 },
+      { label: 'New API', w: 84 },
+      { label: 'iframe', w: 70 },
+      { label: '首页', w: 64 },
+    ],
+    150,
+    52,
+    44,
+  );
+
+  texts.push({ x: 18, y: 148, text: 'AFTER', cls: 'sk__text--eyebrow' });
+  add(box(18, 158, 112, 44), 'sk__box sk__box--lemon');
+  texts.push({ x: 74, y: 187, text: '633 ms', cls: 'sk__text--big', anchor: 'middle' });
+  addChain(
+    [
+      { label: '浏览器', w: 70 },
+      { label: 'Cloudflare Pages', w: 150, tone: 'mint' },
+      { label: '首页', w: 64 },
+    ],
+    150,
+    158,
+    44,
+  );
+
+  addArrow(74, 102, 74, 152);
+  texts.push({ x: 90, y: 132, text: '约 42× 更快', cls: 'sk__text--note' });
+  texts.push({ x: 190, y: 132, text: '去掉 Tunnel / New API / iframe，直接走边缘节点', cls: 'sk__text--note' });
+  texts.push({
+    x: 18,
+    y: 232,
+    text: '测试条件：同一网络 · 同一设备 · 冷启动（Demo 占位，待替换为真实记录）',
+    cls: 'sk__text--small',
+  });
+}
+
+if (name === 'tunnel') {
+  viewBox = '0 0 560 190';
+  addChain(
+    [
+      { label: '浏览器', w: 92 },
+      { label: 'Cloudflare 边缘', w: 124, tone: 'sky' },
+      { label: 'Tunnel', w: 92, dashed: true },
+      { label: '本地 :8080', w: 96, tone: 'mint' },
+    ],
+    20,
+    56,
+    48,
+    40,
+  );
+  texts.push({ x: 20, y: 152, text: '出站连接：不需要开放任何入站端口', cls: 'sk__text--note' });
+  texts.push({ x: 20, y: 174, text: '虚线框表示 Tunnel 本身不暴露地址', cls: 'sk__text--small' });
+}
+
+if (name === 'infra') {
+  viewBox = '0 0 560 220';
+  add(box(215, 86, 130, 48), 'sk__box sk__box--lavender');
+  texts.push({ x: 280, y: 115, text: 'Agent', cls: 'sk__text--strong', anchor: 'middle' });
+
+  const nodes = [
+    { label: '笔记', x: 40, y: 24 },
+    { label: '搜索', x: 420, y: 24 },
+    { label: '模型', x: 40, y: 152 },
+    { label: '工具', x: 420, y: 152 },
+  ];
+  nodes.forEach((node) => {
+    add(box(node.x, node.y, 100, 42), 'sk__box sk__box--plain');
+    texts.push({ x: node.x + 50, y: node.y + 26, text: node.label, anchor: 'middle' });
+    const left = node.x < 280;
+    const top = node.y < 86;
+    addArrow(left ? 215 : 345, top ? 92 : 128, left ? node.x + 106 : node.x - 6, top ? node.y + 30 : node.y + 12);
+  });
+  texts.push({ x: 280, y: 206, text: '每一次工具调用都写进日志', cls: 'sk__text--small', anchor: 'middle' });
+}
+
+if (name === 'matrix') {
+  viewBox = '0 0 560 220';
+  add('M80 180 L147.6 141 L108.6 73.4 L41 112.4 Z', 'sk__box sk__box--lavender');
+  shapes.push({ d: box(80, 120, 60, 60, 4, 0.6), cls: 'sk__dash', delay: 120, draw: false });
+  addArrow(80, 180, 147.6, 141, ' sk__arrow--i');
+  addArrow(80, 180, 41, 112.4, ' sk__arrow--j');
+  addArrow(80, 180, 500, 180);
+  addArrow(80, 200, 80, 20);
+  texts.push(
+    { x: 156, y: 146, text: 'i′' },
+    { x: 26, y: 112, text: 'j′' },
+    { x: 118, y: 64, text: 'M · v', cls: 'sk__text--strong' },
+    { x: 494, y: 198, text: 'x', cls: 'sk__text--small' },
+    { x: 64, y: 24, text: 'y', cls: 'sk__text--small' },
+  );
+}
+---
+
+<svg class={'sketch ' + className} viewBox={viewBox} role="img" aria-label={label}>
+  {shapes.map((shape) => (
+    <path
+      d={shape.d}
+      class={shape.cls}
+      pathLength={shape.draw ? '1' : undefined}
+      data-draw={shape.draw ? '' : undefined}
+      style={'--delay: ' + shape.delay + 'ms'}
+    />
+  ))}
+  {texts.map((t) => (
+    <text x={t.x} y={t.y} class={'sk__text ' + (t.cls ?? '')} text-anchor={t.anchor ?? 'start'}>
+      {t.text}
+    </text>
+  ))}
+</svg>

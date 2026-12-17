@@ -1,0 +1,108 @@
+---
+title: '关于矩阵与空间变换的笔记'
+subtitle: '把「旋转、缩放、错切」统一成一句话：乘以一个矩阵。'
+date: 2026-10-21
+tags: ['Mathematics', 'Linear Algebra', 'Graphics']
+featured: true
+demo: true
+accent: sky
+sketch: matrix
+---
+
+<Callout type="note" title="Demo · 排版示例">
+  这篇是数学笔记的排版示例，内容本身是通用的线性代数知识，可以当作真实笔记阅读。
+</Callout>
+
+## 从一个点开始
+
+平面上的一个点，用一个列向量表示：
+
+$$
+\mathbf{v} = \begin{bmatrix} x \\ y \end{bmatrix}
+$$
+
+矩阵做的事，就是把一个点搬到另一个位置：
+
+$$
+\mathbf{v}' = M\mathbf{v}
+$$
+
+## 矩阵就是一次线性变换
+
+关键在于：**矩阵的每一列，就是基向量变换之后的位置**。
+
+$$
+M = \begin{bmatrix} a & c \\ b & d \end{bmatrix}
+$$
+
+第一列 $\begin{bmatrix} a \\ b \end{bmatrix}$ 是 $\hat{\mathbf{i}}$ 变换后的位置，第二列 $\begin{bmatrix} c \\ d \end{bmatrix}$ 是 $\hat{\mathbf{j}}$ 变换后的位置。知道这两列，就知道了整个变换。
+
+<Figure caption="图 1 · 单位正方形经过一次变换后的样子（Demo）">
+  <Sketch name="matrix" label="矩阵变换示意" />
+</Figure>
+
+<TransformPlayground />
+
+## 三种基本变换
+
+### 旋转
+
+$$
+R(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}
+$$
+
+### 缩放
+
+$$
+S(s) = \begin{bmatrix} s & 0 \\ 0 & s \end{bmatrix}
+$$
+
+### 错切
+
+$$
+H(k) = \begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}
+$$
+
+## 复合变换的顺序
+
+先错切、再缩放、最后旋转，写成：
+
+$$
+M = R(\theta)\,S(s)\,H(k)
+$$
+
+注意顺序是**从右往左读**的：最右边先作用。
+
+<Callout type="idea" title="Idea">
+  记住「右边的先动」就够了。把矩阵想成一串指令，从右往左执行。
+</Callout>
+
+## 写成代码
+
+```ts
+type Mat2 = [number, number, number, number];
+
+export function multiply(a: Mat2, b: Mat2): Mat2 {
+  return [
+    a[0] * b[0] + a[2] * b[1],
+    a[1] * b[0] + a[3] * b[1],
+    a[0] * b[2] + a[2] * b[3],
+    a[1] * b[2] + a[3] * b[3],
+  ];
+}
+
+export function apply(m: Mat2, x: number, y: number): [number, number] {
+  return [m[0] * x + m[2] * y, m[1] * x + m[3] * y];
+}
+```
+
+<Fold title="行列式与面积">
+  <p>
+    行列式 $\det(M) = ad - bc$ 表示面积被放大了多少倍。$|\det(M)| = 1$ 说明面积不变，
+    $\det(M) < 0$ 说明空间被「翻」了过来。
+  </p>
+</Fold>
+
+## 小结
+
+矩阵不只是一堆数字，它是一个**动作**。理解了这一层，再看图形学里的变换矩阵，就不会只是背公式了。

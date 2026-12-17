@@ -1,0 +1,259 @@
+---
+import Base from '../layouts/Base.astro';
+import Callout from '../components/Callout.astro';
+import Figure from '../components/Figure.astro';
+import Fold from '../components/Fold.astro';
+import Sketch from '../components/Sketch.astro';
+import Tag from '../components/Tag.astro';
+import Doodle from '../components/Doodle.astro';
+import LatencyRace from '../components/LatencyRace.astro';
+import '../styles/spec.css';
+
+const swatches = [
+  { name: 'Paper', hex: '#FBFAF5', color: 'var(--paper)' },
+  { name: 'Ink', hex: '#292929', color: 'var(--ink)' },
+  { name: 'Lavender', hex: '#DDD0F4', color: 'var(--lavender)' },
+  { name: 'Lemon', hex: '#F9E79F', color: 'var(--lemon)' },
+  { name: 'Mint', hex: '#D5E8D4', color: 'var(--mint)' },
+  { name: 'Sky', hex: '#D9E7F8', color: 'var(--sky)' },
+];
+
+const axes = [
+  { label: 'wght 300 · INFM 0 · BNCE 0', settings: "'wght' 300, 'INFM' 0, 'BNCE' 0, 'SPAC' 0", text: 'Sketchbook' },
+  { label: 'wght 500 · INFM 50 · BNCE 20', settings: "'wght' 500, 'INFM' 50, 'BNCE' 20, 'SPAC' 0", text: 'Sketchbook' },
+  { label: 'wght 700 · INFM 100 · BNCE 70', settings: "'wght' 700, 'INFM' 100, 'BNCE' 70, 'SPAC' 0", text: 'Sketchbook' },
+  { label: 'wght 600 · INFM 100 · SPAC 100', settings: "'wght' 600, 'INFM' 100, 'BNCE' 0, 'SPAC' 100", text: 'Sketchbook' },
+];
+
+const sample =
+  '矩阵把空间里的点搬到另一个位置：旋转、缩放、错切都可以写成一次乘法。当我们说「把图形转 30 度」，其实是在说「把每个点的坐标乘以同一个矩阵」。The same matrix, applied to every vertex, moves the whole shape at once.';
+---
+
+<Base title="Design notes" description="字体与组件设计规范。">
+  <div class="wrap wrap--narrow">
+    <header class="page-head">
+      <h1 class="page-head__title">Design notes</h1>
+      <p class="page-head__desc">
+        这本手记的字体、颜色与组件规范。页面本身也是一份活的样式表——改这里就能看到全局变化。
+      </p>
+    </header>
+
+    <section class="spec-section">
+      <h2 class="spec-section__title">01 · Color</h2>
+      <p class="spec-section__note">
+        米白纸张与深色墨水为主，彩色只做局部强调：标签、手绘装饰、插图。深色模式把纸张换成墨色，彩色降低饱和度。
+      </p>
+      <div>
+        {swatches.map((swatch) => (
+          <div class="swatch">
+            <span class="swatch__chip" style={'background: ' + swatch.color}></span>
+            <span class="swatch__name">{swatch.name}</span>
+            <span class="swatch__hex">{swatch.hex}</span>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <h2 class="spec-section__title">02 · Typography</h2>
+      <p class="spec-section__note">
+        Shantell Sans 是核心视觉字体：品牌标识、英文大标题、导航、标签、手写批注都用它，并且真的在用它的可变轴。
+      </p>
+
+      <div class="axis-play" data-axis>
+        <p class="axis-play__sample" data-axis-sample>Texas’s Sketchbook · 手写批注 Aa Bb 0123</p>
+        <div class="widget__controls">
+          <label>
+            wght
+            <input type="range" min="300" max="800" step="10" value="500" data-axis-wght />
+          </label>
+          <label>
+            INFM
+            <input type="range" min="0" max="100" step="5" value="50" data-axis-infm />
+          </label>
+          <label>
+            BNCE
+            <input type="range" min="0" max="100" step="5" value="20" data-axis-bnce />
+          </label>
+          <label>
+            SPAC
+            <input type="range" min="0" max="100" step="5" value="0" data-axis-spac />
+          </label>
+        </div>
+        <pre class="widget__matrix" data-axis-out></pre>
+      </div>
+
+      <div class="axis-grid">
+        {axes.map((axis) => (
+          <div class="axis-card">
+            <p class="axis-card__meta">{axis.label}</p>
+            <p class="axis-card__sample" style={'font-variation-settings: ' + axis.settings}>
+              {axis.text}
+            </p>
+          </div>
+        ))}
+      </div>
+
+      <h3 class="spec-section__title" style="margin-top: var(--space-6); font-size: var(--step-2);">
+        中文字体：霞鹜文楷 vs 思源黑体
+      </h3>
+      <p class="spec-section__note">
+        两种方案都做了长文样张对比。结论：<strong>霞鹜文楷</strong>与 Shantell Sans 的手写气质最搭，长文在 17px / 1.82 行高下也足够舒适，
+        因此正文与批注统一使用文楷；思源黑体只在需要更强几何感时备用（下方可以切换预览）。
+      </p>
+
+      <div class="font-compare">
+        <div class="font-compare__col">
+          <p class="font-compare__label">
+            <span>霞鹜文楷 · LXGW WenKai</span>
+            <span>当前方案</span>
+          </p>
+          <p class="font-compare__sample" data-font="wenkai">{sample}</p>
+        </div>
+        <div class="font-compare__col">
+          <p class="font-compare__label">
+            <span>思源黑体 · Noto Sans SC</span>
+            <span>对照</span>
+          </p>
+          <p class="font-compare__sample" data-font="noto">{sample}</p>
+        </div>
+      </div>
+
+      <div class="font-toggle" data-font-toggle>
+        <button type="button" data-font="wenkai" aria-pressed="true">长文预览：文楷</button>
+        <button type="button" data-font="noto" aria-pressed="false">长文预览：黑体</button>
+      </div>
+      <div class="longform" data-font="wenkai" data-longform>
+        <p>{sample}</p>
+        <p>
+          手记里的长文往往是中英混排：英文用 Inter，中文用文楷，代码用 JetBrains Mono。
+          混排的关键不是字体本身，而是行高、字距与最大行长——中文段落控制在 40 个字以内，英文控制在 68 个字符以内。
+        </p>
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <h2 class="spec-section__title">03 · Components</h2>
+      <p class="spec-section__note">
+        组件尽量少而稳定：手绘边框、标签、提示框、折叠块、图注、交互演示。圆角与阴影都很克制，避免满屏卡片。
+      </p>
+
+      <div class="spec-demo">
+        <div class="spec-demo__col">
+          <p class="spec-note">Tags & badges</p>
+          <div class="note-row__tags">
+            <Tag label="AI & Agents" accent="lavender" />
+            <Tag label="Infrastructure" accent="mint" />
+            <Tag label="Mathematics" accent="sky" />
+            <Tag label="Research" accent="lemon" />
+            <span class="badge-demo">Demo</span>
+          </div>
+
+          <p class="spec-note">Buttons & links</p>
+          <div class="header-actions">
+            <button type="button" class="icon-btn">
+              <Doodle name="search" draw={false} />
+              <span class="icon-btn__label">Search</span>
+              <span class="icon-btn__kbd">⌘K</span>
+            </button>
+            <a class="link-arrow" href="#main">
+              带箭头的链接
+              <Doodle name="arrow" class="link-arrow__icon" draw={false} />
+            </a>
+          </div>
+
+          <p class="spec-note">Hand-drawn box</p>
+          <div class="spec-card rough">
+            <p class="spec-card__label">rough border</p>
+            <p>边框是九宫格拉伸的 SVG，描边永远贴着盒子边缘，文字不受滤镜影响。</p>
+          </div>
+        </div>
+
+        <div class="spec-demo__col">
+          <p class="spec-note">Callouts</p>
+          <Callout type="note" title="Note">
+            <p>手绘边框 + 柔和底色，正文区域保持安静。</p>
+          </Callout>
+          <Callout type="tip" title="Tip">
+            <p>提示框只在真正需要时才出现。</p>
+          </Callout>
+        </div>
+      </div>
+
+      <div class="spec-section" style="border-top: 0; padding-bottom: 0;">
+        <p class="spec-note">Figure & caption</p>
+        <Figure caption="图 1 · 重构前后的链路对比（Demo 数据，测试条件为占位）">
+          <Sketch name="before-after" label="重构前后的链路对比" />
+        </Figure>
+      </div>
+
+      <div class="spec-section" style="border-top: 0;">
+        <p class="spec-note">Fold</p>
+        <Fold title="点开看看：为什么不用圆角卡片">
+          <p>
+            卡片会把内容切成一个个孤岛，而手记应该像一整页纸。所以这里只用细线、虚线和少量手绘边框来区分区块。
+          </p>
+        </Fold>
+      </div>
+
+      <div class="spec-section" style="border-top: 0;">
+        <p class="spec-note">Interactive widget</p>
+        <LatencyRace />
+      </div>
+    </section>
+
+    <section class="spec-section">
+      <h2 class="spec-section__title">04 · Motion</h2>
+      <p class="spec-section__note">动效是细节，不是主角。</p>
+      <ul class="motion-list">
+        <li>导航文字悬停时切换 Shantell Sans 的 wght / INFM / BNCE 轴，字形会「活」一下。</li>
+        <li>手绘下划线从左往右画出；链接悬停时小箭头前移并轻微旋转。</li>
+        <li>SVG 线条在进入视口时按顺序画出，不做长时间入场动画。</li>
+        <li>页面过渡只做 180ms 的淡入淡出。</li>
+        <li>所有动效在 <code>prefers-reduced-motion: reduce</code> 下自动关闭。</li>
+      </ul>
+    </section>
+  </div>
+</Base>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector('[data-axis]') as HTMLElement | null;
+    if (root && !root.dataset.bound) {
+      root.dataset.bound = '1';
+      const sample = root.querySelector('[data-axis-sample]') as HTMLElement;
+      const out = root.querySelector('[data-axis-out]') as HTMLElement;
+      const wght = root.querySelector('[data-axis-wght]') as HTMLInputElement;
+      const infm = root.querySelector('[data-axis-infm]') as HTMLInputElement;
+      const bnce = root.querySelector('[data-axis-bnce]') as HTMLInputElement;
+      const spac = root.querySelector('[data-axis-spac]') as HTMLInputElement;
+
+      const update = () => {
+        const settings =
+          "'wght' " + wght.value +
+          ", 'INFM' " + infm.value +
+          ", 'BNCE' " + bnce.value +
+          ", 'SPAC' " + spac.value;
+        sample.style.fontVariationSettings = settings;
+        out.textContent = 'font-variation-settings: ' + settings + ';';
+      };
+
+      [wght, infm, bnce, spac].forEach((input) => input.addEventListener('input', update));
+      update();
+    }
+
+    const toggle = document.querySelector('[data-font-toggle]') as HTMLElement | null;
+    const longform = document.querySelector('[data-longform]') as HTMLElement | null;
+    if (toggle && longform && !toggle.dataset.bound) {
+      toggle.dataset.bound = '1';
+      const buttons = Array.from(toggle.querySelectorAll('button')) as HTMLButtonElement[];
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          const font = button.dataset.font || 'wenkai';
+          longform.dataset.font = font;
+          buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+        });
+      });
+    }
+  });
+</script>

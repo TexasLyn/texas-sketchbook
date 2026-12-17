@@ -1,0 +1,94 @@
+---
+title: 'Building My Personal AI Infrastructure'
+subtitle: '把笔记、搜索、模型与工具接成一个可以自托管的小型运行环境。'
+date: 2026-11-26
+tags: ['AI & Agents', 'Infrastructure', 'Self-hosting']
+featured: true
+demo: true
+accent: lavender
+sketch: infra
+---
+
+<Callout type="note" title="Demo · 排版示例">
+  这篇文章用于测试排版与交互组件，**不代表真实的个人基础设施**。其中的架构、配置与命令都是示意。
+</Callout>
+
+## 想要什么
+
+目标很具体：
+
+- 笔记可以被检索，而不是只躺在文件夹里。
+- 模型能调用工具，但**每一步都要留下记录**。
+- 整套东西能在一台小机器上跑起来，不依赖别人的 SaaS。
+
+## 一张图
+
+<Figure caption="图 1 · 一个极简的自托管 Agent 运行环境（Demo）">
+  <Sketch name="infra" label="Agent 运行环境示意" />
+</Figure>
+
+## 组件之间怎么说话
+
+```mermaid
+sequenceDiagram
+  participant U as 用户
+  participant A as Agent
+  participant T as 工具
+  participant N as 笔记库
+  U->>A: 提问
+  A->>N: 检索相关笔记
+  N-->>A: 片段
+  A->>T: 调用工具
+  T-->>A: 结果
+  A-->>U: 回答 + 引用
+```
+
+## 几个设计决定
+
+### 检索先行
+
+与其让模型凭记忆回答，不如先把笔记里相关的片段找出来放进上下文。检索的质量决定了回答的质量。
+
+### 工具要可审计
+
+每个工具调用都写进日志：谁调用的、传了什么、返回了什么。出错时能复盘，而不是靠猜。
+
+```yaml
+tools:
+  search_notes:
+    scope: read-only
+    log: true
+  run_script:
+    scope: sandboxed
+    log: true
+    confirm: true
+```
+
+<Callout type="careful" title="Careful">
+  任何能写文件、能发请求的工具，都应该默认要求确认。便利和安全之间，先选安全。
+</Callout>
+
+## 部署
+
+整套东西用一份配置描述，静态资源走 CDN，动态部分放在一台小机器上：
+
+```toml
+[service]
+name = "agent-runtime"
+restart = "always"
+
+[limits]
+memory = "512m"
+timeout = "30s"
+```
+
+<Fold title="为什么不用现成的平台">
+  <p>
+    现成平台上手快，但数据在别人手里，而且很难做「每一步都可审计」这件事。
+    自己搭的代价是要维护，收益是完全可控。
+  </p>
+</Fold>
+
+## 小结
+
+这套结构目前还很粗糙：检索不够准，工具太少，日志格式也没定下来。但骨架是对的，接下来可以慢慢加肉。

@@ -1,0 +1,62 @@
+---
+import Doodle from './Doodle.astro';
+
+const areas = [
+  {
+    name: 'AI & Agents',
+    accent: 'lavender',
+    icon: 'bulb',
+    desc: '让模型真正动手干活，而不只是聊天。',
+    tilt: '-1.5deg',
+  },
+  {
+    name: 'Software Engineering',
+    accent: 'lemon',
+    icon: 'pencil',
+    desc: '把复杂系统写得让人愿意读。',
+    tilt: '1deg',
+  },
+  {
+    name: 'Infrastructure',
+    accent: 'mint',
+    icon: 'axes',
+    desc: '隧道、边缘节点、部署流水线。',
+    tilt: '-0.8deg',
+  },
+  {
+    name: 'Mathematics',
+    accent: 'sky',
+    icon: 'spiral',
+    desc: '线性代数与空间变换的直觉。',
+    tilt: '1.6deg',
+  },
+  {
+    name: 'Research',
+    accent: 'lavender',
+    icon: 'star',
+    desc: '读论文、记笔记、找问题。',
+    tilt: '-1.2deg',
+  },
+] as const;
+---
+
+<section class="section">
+  <div class="wrap">
+    <div class="section__head">
+      <h2 class="section__title">Currently exploring</h2>
+      <p class="section__note">正在琢磨的事</p>
+    </div>
+
+    <div class="explore">
+      {areas.map((area) => (
+        <div class="explore__item rough" data-accent={area.accent} style={'--tilt: ' + area.tilt}>
+          <span class="explore__name">
+            <Doodle name={area.icon} draw={false} />
+            {area.name}
+          </span>
+          <span class="explore__desc">{area.desc}</span>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

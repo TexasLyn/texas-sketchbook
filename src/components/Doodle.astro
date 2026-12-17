@@ -1,0 +1,123 @@
+---
+/**
+ * 原创手绘小图形：全部是单线条 path，带 pathLength="1"，
+ * 因此可以用 stroke-dashoffset 做「画出来」的入场动画。
+ */
+interface Props {
+  name: keyof typeof doodles;
+  class?: string;
+  draw?: boolean;
+  label?: string;
+}
+
+const doodles = {
+  star: {
+    viewBox: '0 0 48 48',
+    paths: [
+      'M24 5C25 10 27 14 29 17.5C34 17.8 39 18.2 43.5 18.8C39 22 35 25 32.5 27.5C33.8 32 35 37 36.5 41.5C32 38.5 28 36 24 34C20 36 16 38.5 11.5 41.5C13 37 14.2 32 15.5 27.5C13 25 9 22 4.5 18.8C9 18.2 14 17.8 19 17.5C21 14 23 10 24 5Z',
+    ],
+  },
+  star2: {
+    viewBox: '0 0 48 48',
+    paths: ['M24 6L28 18L41 18.5L31 26.5L34.5 40L24 32L13.5 40L17 26.5L7 18.5L20 18Z'],
+  },
+  plane: {
+    viewBox: '0 0 64 64',
+    paths: ['M4 28L60 6L42 58L30 40Z', 'M30 40L60 6', 'M30 40L26 55L36 49'],
+  },
+  bulb: {
+    viewBox: '0 0 48 48',
+    paths: [
+      'M14 28C9 23 9 13 17 9C22 6.5 28 7 32 11C37 16 37 24 33 28C31 30 30 31 30 33L18 33C18 31 16 30 14 28Z',
+      'M19 37.5L29 37.5',
+      'M20.5 42L27.5 42',
+      'M20 33L22 24L24 28L26 24L28 33',
+      'M24 1.5L24 4.5',
+      'M5.5 11.5L8 13',
+      'M42.5 11.5L40 13',
+      'M3 26L6 26',
+      'M45 26L42 26',
+    ],
+  },
+  curve: {
+    viewBox: '0 0 120 40',
+    paths: ['M4 30C20 4 40 36 56 18C72 0 88 32 112 10', 'M112 10L101 11', 'M112 10L108 20'],
+  },
+  axes: {
+    viewBox: '0 0 64 64',
+    paths: [
+      'M8 54L58 54',
+      'M58 54L52 50',
+      'M58 54L52 58',
+      'M12 58L12 8',
+      'M12 8L8 14',
+      'M12 8L16 14',
+      'M14 50C24 48 30 30 40 26C46 24 50 16 54 12',
+      'M38.5 26a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0-3 0',
+    ],
+  },
+  spiral: {
+    viewBox: '0 0 48 48',
+    paths: [
+      'M24 24C24 20 30 20 30 25C30 32 20 33 18 26C15 17 27 11 35 18C42 25 38 38 27 40C15 42 8 32 11 21',
+    ],
+  },
+  squiggle: {
+    viewBox: '0 0 60 12',
+    paths: ['M2 6C8 2 14 10 20 6C26 2 32 10 38 6C44 2 50 10 58 6'],
+  },
+  arrow: {
+    viewBox: '0 0 24 24',
+    paths: ['M4 12L19 12', 'M13.5 6.5L19 12L13.5 17.5'],
+  },
+  search: {
+    viewBox: '0 0 24 24',
+    paths: ['M11 4A7 7 0 1 0 11 18A7 7 0 1 0 11 4Z', 'M16.2 16.2L21 21'],
+  },
+  sun: {
+    viewBox: '0 0 24 24',
+    paths: [
+      'M12 7.5A4.5 4.5 0 1 0 12 16.5A4.5 4.5 0 1 0 12 7.5Z',
+      'M12 2.5V5M12 19V21.5M2.5 12H5M19 12H21.5M5.3 5.3L7.1 7.1M16.9 16.9L18.7 18.7M18.7 5.3L16.9 7.1M7.1 16.9L5.3 18.7',
+    ],
+  },
+  moon: {
+    viewBox: '0 0 24 24',
+    paths: ['M20 14.5A8.5 8.5 0 0 1 9.5 4A7 7 0 1 0 20 14.5Z'],
+  },
+  menu: {
+    viewBox: '0 0 24 24',
+    paths: ['M4 7H20', 'M4 12H20', 'M4 17H14'],
+  },
+  pencil: {
+    viewBox: '0 0 24 24',
+    paths: ['M4 20L5.5 15L16 4.5L19.5 8L9 18.5Z', 'M14 6.5L17.5 10'],
+  },
+  check: {
+    viewBox: '0 0 24 24',
+    paths: ['M5 13L10 18L19 6'],
+  },
+  trail: {
+    viewBox: '0 0 120 40',
+    paths: ['M2 30C18 22 30 34 46 24C62 14 76 26 92 16C102 10 110 12 118 8'],
+  },
+  dots: {
+    viewBox: '0 0 48 24',
+    paths: ['M4 12h.01M14 12h.01M24 12h.01M34 12h.01M44 12h.01'],
+  },
+} as const;
+
+const { name, class: className = '', draw = true, label } = Astro.props;
+const doodle = doodles[name] ?? doodles.star;
+---
+
+<svg
+  class={'doodle ' + className}
+  viewBox={doodle.viewBox}
+  aria-hidden={label ? undefined : 'true'}
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  data-draw={draw ? '' : undefined}
+>
+  {doodle.paths.map((d) => <path d={d} pathLength="1" />)}
+</svg>
