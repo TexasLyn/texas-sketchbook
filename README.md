@@ -1,7 +1,7 @@
 # Texas's Sketchbook · V1
 
-个人技术博客原型：数字手记 + 创意工作室 + 一点工程实验室。
-目标域名 `blog.texaslyn.xyz`（**尚未部署**，等视觉风格确认后再接入 GitHub + Cloudflare Pages）。
+个人技术博客：数字手记 + 创意工作室 + 一点工程实验室。
+已上线 `https://blog.texaslyn.xyz`（GitHub `TexasLyn/texas-sketchbook` → Cloudflare Pages 项目 `texas-sketchbook` 原生 GitHub 集成；push `main` 自动构建部署）。
 
 ## 本地运行
 
@@ -83,11 +83,13 @@ npm run fonts   # 需要 python3 + fonttools + brotli
 
 在线版本：`/design`（颜色、字体轴、中文字体对照、组件、动效原则）。
 
-## 部署（待办）
+## 部署
 
-- Cloudflare Pages：构建命令 `npm run build`，输出目录 `dist`
-- `public/_headers` 已写好字体与静态资源的缓存策略
-- `src/config.ts` 里的 GitHub / 个人主页链接为占位，接入前需替换
+- Cloudflare Pages 项目 **`texas-sketchbook`**（`texas-sketchbook.pages.dev`），GitHub 原生集成源 `TexasLyn/texas-sketchbook` 分支 `main`：构建命令 `npm run build`、输出目录 `dist`（`astro build && pagefind --site dist`；Cloudflare 构建镜像 Node 22）。
+- 推送到 `main` 即自动构建并上线；预览见每个部署的 `https://<hash>.texas-sketchbook.pages.dev`。旧的 `blog-texaslyn` 占位项目保留作回滚（`blog-texaslyn.pages.dev`）。
+- 自定义域 `blog.texaslyn.xyz`（DNS CNAME → `texas-sketchbook.pages.dev`，proxied）。
+- `public/_headers` 已配置字体/`_astro` 长缓存与页面策略；`src/config.ts` 的 GitHub / 个人主页链接已接入真实地址。
+- 新增内容后如出现新汉字，先跑 `npm run fonts` 重新生成中文子集再 push。`npm run check` 需另装可选依赖 `@astrojs/check` 与 `typescript`（未装，不影响构建）。
 
 ## 已知取舍
 
