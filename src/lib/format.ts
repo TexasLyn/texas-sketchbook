@@ -30,9 +30,4 @@ export function excerpt(body = '', length = 110): string {
   return text.length > length ? text.slice(0, length).trim() + '…' : text;
 }
 
-const accents = ['lavender', 'lemon', 'mint', 'sky'] as const;
-export type Accent = (typeof accents)[number];
-
-export function accentFor(index: number): Accent {
-  return accents[index % accents.length];
-}
+export { accentFor } from './colors';

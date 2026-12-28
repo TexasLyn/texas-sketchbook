@@ -1,4 +1,6 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
+import { accents } from './lib/colors';
 import { glob } from 'astro/loaders';
 
 const writing = defineCollection({
@@ -12,7 +14,7 @@ const writing = defineCollection({
     featured: z.boolean().default(false),
     demo: z.boolean().default(true),
     draft: z.boolean().default(false),
-    accent: z.enum(['lavender', 'lemon', 'mint', 'sky']).default('lavender'),
+    accent: z.enum(accents).default('lavender'),
     sketch: z.enum(['before-after', 'tunnel', 'infra', 'matrix']).optional(),
   }),
 });
@@ -24,6 +26,7 @@ const notes = defineCollection({
     date: z.coerce.date(),
     tags: z.array(z.string()).default([]),
     demo: z.boolean().default(true),
+    draft: z.boolean().default(false),
   }),
 });
 

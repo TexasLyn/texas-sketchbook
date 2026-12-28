@@ -1,15 +1,16 @@
 ---
+import { accentFor, type Accent } from '../lib/colors';
 interface Props {
   label: string;
-  accent?: 'lavender' | 'lemon' | 'mint' | 'sky';
+  accent?: Accent;
   href?: string;
 }
 
-const { label, accent = 'lavender', href } = Astro.props;
+const { label, accent = accentFor(label), href } = Astro.props;
 ---
 
 {href ? (
-  <a class="tag" data-accent={accent} href={href}>{label}</a>
+  <a class="tag" data-accent={accent} style={'--tag-bg:var(--' + accent + ')'} href={href}>{label}</a>
 ) : (
-  <span class="tag" data-accent={accent}>{label}</span>
+  <span class="tag" data-accent={accent} style={'--tag-bg:var(--' + accent + ')'}>{label}</span>
 )}

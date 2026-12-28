@@ -1,4 +1,5 @@
 ---
+import { drawing } from '../studio/drawings';
 import Base from '../layouts/Base.astro';
 import Callout from '../components/Callout.astro';
 import Doodle from '../components/Doodle.astro';
@@ -8,15 +9,15 @@ import { site } from '../config';
 <Base title="About" description="关于 Texas's Sketchbook。">
   <div class="wrap wrap--narrow">
     <header class="page-head">
+      <Fragment set:html={drawing('lab')} />
       <h1 class="page-head__title">About</h1>
       <p class="page-head__desc">关于这本数字手记，以及它为什么长这样。</p>
     </header>
 
     <div class="prose">
-      <Callout type="note" title="这是 V1 原型">
+      <Callout type="note" title="试试 Studio">
         <p>
-          页面里的个人经历、项目与文章目前都是<strong>排版示例（Demo）</strong>，
-          用来确认视觉风格。等风格定下来再替换成真实内容。
+          带 Demo 标记的内容用于展示排版和交互。去 <a href="/writing/studio-guide/">读写作指南</a>，或在 <a href="/studio/">Studio</a> 里试着画一页手记。
         </p>
       </Callout>
 

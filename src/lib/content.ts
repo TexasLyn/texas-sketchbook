@@ -9,6 +9,6 @@ export async function getWriting(): Promise<Writing[]> {
 }
 
 export async function getNotes(): Promise<Note[]> {
-  const notes = await getCollection('notes');
+  const notes = await getCollection('notes', ({ data }) => !data.draft);
   return notes.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 }

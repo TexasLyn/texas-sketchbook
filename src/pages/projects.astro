@@ -1,4 +1,6 @@
 ---
+import Tag from '../components/Tag.astro';
+import { drawing } from '../studio/drawings';
 import Base from '../layouts/Base.astro';
 import Doodle from '../components/Doodle.astro';
 
@@ -30,6 +32,7 @@ const projects = [
 <Base title="Projects" description="正在做的东西。">
   <div class="wrap">
     <header class="page-head">
+      <Fragment set:html={drawing('build')} />
       <h1 class="page-head__title">Projects</h1>
       <p class="page-head__desc">
         正在做、做过、或者只是想试试的东西。当前条目为 Demo 占位，等确认视觉风格后再替换为真实项目。
@@ -46,7 +49,7 @@ const projects = [
           <p class="project__desc">{project.desc}</p>
           <div class="note-row__tags">
             {project.tags.map((tag) => (
-              <span class="tag" data-accent="sky">{tag}</span>
+              <Tag label={tag} />
             ))}
           </div>
           <div class="project__links">

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Sketchbook 手记改稿"
+  short_description: "把原稿改成可编辑的 Sketchbook 手记与白板图解，保留原意和证据"
+  default_prompt: "请用 $sketchbook-edit 保留我的语气和事实，把这篇稿子整理为可在 Studio 继续编辑的 Markdown，给难讲的地方配上手绘图解。"

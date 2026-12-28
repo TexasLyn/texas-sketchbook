@@ -541,19 +541,6 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
   max-width: 24ch;
 }
 
-.explore__item[data-accent='lavender'] {
-  --item-bg: var(--lavender);
-}
-.explore__item[data-accent='lemon'] {
-  --item-bg: var(--lemon);
-}
-.explore__item[data-accent='mint'] {
-  --item-bg: var(--mint);
-}
-.explore__item[data-accent='sky'] {
-  --item-bg: var(--sky);
-}
-
 /* --- Footer --------------------------------------------- */
 .site-footer {
   margin-top: var(--space-8);
@@ -1054,3 +1041,44 @@ html[data-theme='dark'] .theme-toggle .icon-moon {
 }
 
 
+
+/* Each section gets a small illustration from the same sketchbook. */
+.page-head:has(.paper-art) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30%;
+  column-gap: 1rem;
+  align-items: center;
+}
+.page-head > .paper-art { grid-area: 1 / 2 / 3 / 3; max-width: 18rem; }
+.hero__inner { isolation: isolate; }
+.nav-link[href='/studio'] { background-color: var(--lemon); padding-inline: .4em; rotate: -2deg; border-radius: 10% 4% 8% 5%; color:var(--ink); }
+.article__tags .tag + .tag, .note-row__tags .tag + .tag, .lead__tags .tag + .tag {
+  background: transparent;
+  color: var(--ink-2);
+  padding-inline: 0;
+}
+.tag + .tag::before { content:'·'; margin-right: .3em; }
+.article__head .article__title {
+  text-decoration: underline;
+  text-decoration-color: var(--article-color, transparent);
+  text-underline-offset: .05em;
+  text-decoration-thickness: .17em;
+}
+@media(max-width:640px) {
+  .page-head:has(.paper-art) { grid-template-columns: 1fr 34%; }
+  .page-head > .paper-art { grid-row: 1; }
+  .page-head__desc { grid-column: 1/-1; }
+}
+@media(min-width:861px) and (max-width:960px) {
+  .icon-btn__label, .icon-btn__kbd { display:none }
+}
+.lead__figure.guide-sketch svg { max-width:20rem; min-width:0; margin:auto }
+
+/* Keep the three controls accessible on phones with narrow viewports. */
+@media (max-width:410px) {
+  .site-header__inner {gap:.4rem;padding-inline:.8rem}
+  .site-header .header-actions {gap:.4rem}
+  .site-header .menu {margin-left:0}
+  .site-header .wordmark {font-size:min(4.7vw,1.15rem)}
+  .site-header .icon-btn {padding-inline:.42rem}
+}

@@ -32,7 +32,7 @@ const areas = [
   },
   {
     name: 'Research',
-    accent: 'lavender',
+    accent: 'lilac',
     icon: 'star',
     desc: '读论文、记笔记、找问题。',
     tilt: '-1.2deg',
@@ -49,7 +49,7 @@ const areas = [
 
     <div class="explore">
       {areas.map((area) => (
-        <div class="explore__item rough" data-accent={area.accent} style={'--tilt: ' + area.tilt}>
+        <div class="explore__item rough" data-accent={area.accent} style={'--tilt:' + area.tilt + ';--item-bg:var(--' + area.accent + ')'}>
           <span class="explore__name">
             <Doodle name={area.icon} draw={false} />
             {area.name}

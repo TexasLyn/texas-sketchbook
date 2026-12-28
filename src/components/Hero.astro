@@ -1,4 +1,5 @@
 ---
+import { drawing } from '../studio/drawings';
 import Doodle from './Doodle.astro';
 ---
 
@@ -25,12 +26,10 @@ import Doodle from './Doodle.astro';
           Read the writing
           <Doodle name="arrow" class="link-arrow__icon" draw={false} />
         </a>
-        <a class="link" href="/notes">Browse notes</a>
+        <a class="link" href="/studio/">Open Studio</a>
       </div>
     </div>
 
-    <div class="hero__scene" data-hero-scene>
-      <!-- 插画占位：等待原创角色素材，布局与响应式保持不变 -->
-    </div>
+    <div class="hero__scene" set:html={drawing('flight')} />
   </div>
 </section>

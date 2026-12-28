@@ -1,0 +1,336 @@
+/* A board is part of the manuscript, including when printed or presented. */
+.sb-board {
+  position: relative;
+  max-width: 100%;
+  font: 500 1em/1.45 var(--font-hand);
+  color: var(--ink);
+  padding: 1.25em 0.55em;
+  text-align: center;
+  overflow-wrap: anywhere;
+  --stroke: color-mix(in srgb, var(--pen) 70%, var(--wash));
+}
+.wb-title {
+  font: 680 1.5em/1.28 var(--font-hand);
+  text-wrap: balance;
+  letter-spacing: -0.025em;
+  margin: 0 0 1em;
+}
+.sb-board .little-paper {
+  width: 100%;
+  height: auto;
+  stroke-width: 3.4;
+}
+.wb-poster {
+  min-height: 17em;
+  display: grid;
+  align-items: center;
+  padding: 2em 1em 6em;
+}
+.wb-poster .little-paper {
+  position: absolute;
+  width: 30%;
+  bottom: 0;
+  right: 1%;
+}
+.wb-poster .wb-title {
+  font-size: 2.1em;
+  margin: 0 0 0.36em;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+}
+.prose .wb-statement strong {
+  color: var(--pen);
+  font: 630 1.26em/1.4 var(--font-hand);
+}
+.wb-explain,
+.wb-branch {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 1.25em;
+}
+.wb-bubble {
+  position: relative;
+  background: var(--scene-white);
+  border: 2px solid;
+  border-radius: 33% 27% 33% 31% / 58% 53% 45% 44%;
+  font-weight: 600;
+  padding: 0.7em 1.1em;
+  margin-bottom: 0.65em;
+}
+.wb-bubble::after {
+  content: '';
+  position: absolute;
+  bottom: -0.5em;
+  left: 40%;
+  width: 0.8em;
+  height: 0.8em;
+  background: var(--scene-white);
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(42deg) skew(12deg, 10deg);
+}
+.wb-list,
+.wb-forks {
+  display: grid;
+  gap: 0.8em;
+}
+.wb-card,
+.wb-origin {
+  border: 2px solid var(--stroke);
+  border-radius: 0.6em 0.32em 0.62em 0.3em/.32em 0.53em 0.37em 0.6em;
+  padding: 0.7em 0.9em;
+  min-width: 0;
+}
+.wb-list .wb-card:nth-child(2n),
+.wb-fork:nth-child(even) .wb-card {
+  border-color: var(--coral-ink);
+}
+.wb-list .wb-card:nth-child(3n),
+.wb-fork:nth-child(3n) .wb-card {
+  border-color: var(--sky-ink);
+}
+.wb-card b,
+.wb-layer b {
+  font-weight: 650;
+}
+.wb-card span,
+.wb-layer small {
+  display: block;
+  color: var(--ink-2);
+  font-size: 0.86em;
+  line-height: 1.4;
+  margin-top: 0.12em;
+}
+.wb-list {
+  text-align: left;
+}
+.wb-branch {
+  gap: 0;
+  grid-template-columns: 32% minmax(0, 1fr);
+}
+.wb-origin {
+  background: var(--wash);
+  border-color: var(--ink);
+  font-weight: 650;
+  margin-right: 1.7em;
+}
+.wb-forks {
+  gap: 0;
+  position: relative;
+}
+.wb-forks::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  width: 1.7em;
+  border-top: 2px solid;
+}
+.wb-fork {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16% minmax(0, 1fr);
+  padding: 0.36em 0;
+  align-items: center;
+}
+.wb-fork::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-left: 2px solid;
+}
+.wb-fork:first-child::before {
+  top: 50%;
+}
+.wb-fork:last-child::before {
+  bottom: 50%;
+}
+.wb-arrow {
+  width: 100%;
+  stroke: var(--ink);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
+[data-layout='merge'] .wb-arrow,
+[data-layout='shared'] .wb-arrow:last-of-type {
+  transform: rotate(180deg);
+}
+.wb-groups {
+  display: grid;
+  grid-template-columns: 1fr 9% 1fr 9% 1fr;
+  align-items: center;
+}
+.wb-groups .wb-card {
+  padding: 1em 0.4em;
+}
+.wb-groups .wb-card:nth-child(3) {
+  border-color: var(--stroke);
+  background: var(--wash);
+}
+.wb-groups .wb-card:first-child,
+.wb-groups .wb-card:last-child {
+  border-style: dashed;
+}
+.wb-groups .wb-card:last-child {
+  border-color: var(--coral-ink);
+}
+.wb-layers {
+  width: 94%;
+  margin: auto;
+}
+.wb-layer {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: 0.56em;
+  min-height: 3.15em;
+  position: relative;
+}
+.wb-layer svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--ink);
+  fill: transparent;
+  stroke-width: 1.7;
+}
+.wb-layer path,
+.wb-plot path {
+  vector-effect: non-scaling-stroke;
+}
+.wb-layer.is-focus svg {
+  fill: var(--wash);
+}
+.wb-layer b,
+.wb-layer small {
+  position: relative;
+}
+.wb-layer.is-focus b {
+  color: var(--pen);
+}
+.wb-plot {
+  position: relative;
+  margin: 2em 3% 0;
+  aspect-ratio: 100/42;
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+}
+.wb-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  overflow: visible;
+}
+.wb-stair,
+.wb-bar {
+  stroke: var(--stroke);
+  stroke-width: 2.8;
+}
+.wb-bar {
+  fill: color-mix(in srgb, var(--wash) 36%, transparent);
+  stroke-width: 2;
+}
+.wb-point {
+  position: relative;
+  font-size: 0.85em;
+  min-width: 0;
+}
+.wb-point b {
+  display: block;
+  width: 100%;
+  padding: 0.3em 0.1em;
+  line-height: 1.2;
+  position: absolute;
+  font-weight: 650;
+}
+
+.wb-plot {
+  margin-bottom: 0;
+}
+.wb-ticks {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  margin-inline: 3%;
+  padding-top: 0.38em;
+  font-size: 0.85em;
+  color: var(--ink-2);
+}
+.wb-ticks span {
+  padding: 0 0.15em;
+}
+@container (max-width:28rem) {
+  .sb-board {
+    font-size: 0.91em;
+    padding-inline: 0;
+  }
+  .wb-explain {
+    grid-template-columns: 1fr;
+    gap: 0.65em;
+  }
+  .wb-speaker {
+    width: 65%;
+    margin: auto;
+  }
+  .wb-poster {
+    min-height: 14em;
+    padding-bottom: 6em;
+  }
+  .wb-poster .wb-title {
+    font-size: 1.75em;
+  }
+  .wb-poster .little-paper {
+    width: 40%;
+  }
+  .wb-groups {
+    grid-template-columns: 1fr;
+  }
+  .wb-groups .wb-arrow {
+    height: 2.8em;
+    width: 2.8em;
+    justify-self: center;
+    rotate: 90deg;
+  }
+  .wb-branch {
+    grid-template-columns: 37% minmax(0, 1fr);
+  }
+  .wb-origin {
+    margin-right: 0.8em;
+    padding: 0.5em 0.25em;
+  }
+  .wb-forks::before {
+    width: 0.8em;
+  }
+  .wb-ticks {
+    margin: 0;
+    font-size: 0.78em;
+  }
+  .wb-plot {
+    font-size: 0.86em;
+    margin-inline: 0;
+    aspect-ratio: 100/55;
+  }
+}
+@media print {
+  .sb-board {
+    font-size: 11.5pt;
+  }
+  .wb-plot {
+    aspect-ratio: 100/32;
+  }
+}
+
+.wb-pyramid[data-layout='all'] .wb-title {
+  color: var(--pen);
+}

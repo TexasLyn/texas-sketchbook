@@ -1,9 +1,11 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { renderMarkdown } from '../../studio/render';
+import { getNotes } from '../../lib/content';
+import { render } from 'astro:content';
 import Note from '../../layouts/Note.astro';
 
 export async function getStaticPaths() {
-  const notes = await getCollection('notes');
+  const notes = await getNotes();
   return notes.map((note) => ({
     params: { slug: note.id },
     props: { note },
@@ -11,7 +13,8 @@ export async function getStaticPaths() {
 }
 
 const { note } = Astro.props;
-const { Content } = await render(note);
+const markdown = note.filePath?.endsWith('.md') ? renderMarkdown(note.body ?? '') : null;
+const rendered = markdown ? null : await render(note);
 ---
 
-<Note entry={note} Content={Content} />
+<Note entry={note} Content={rendered?.Content} html={markdown?.html} />

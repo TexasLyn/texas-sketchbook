@@ -1,6 +1,6 @@
 ---
 import type { Note } from '../lib/content';
-import { formatDate, excerpt, accentFor } from '../lib/format';
+import { formatDate, excerpt } from '../lib/format';
 import Tag from './Tag.astro';
 import Doodle from './Doodle.astro';
 
@@ -55,8 +55,8 @@ const shown = notes.slice(0, limit);
             <p class="note-row__excerpt">{excerpt(note.body, 120)}</p>
             <div class="note-row__tags">
               {note.data.demo && <span class="badge-demo">Demo</span>}
-              {note.data.tags.map((tag, i) => (
-                <Tag label={tag} accent={accentFor(i)} />
+              {note.data.tags.map((tag) => (
+                <Tag label={tag} />
               ))}
             </div>
           </div>

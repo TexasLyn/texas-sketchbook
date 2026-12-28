@@ -1,15 +1,17 @@
 ---
+import 'katex/dist/katex.min.css';
 import Base from './Base.astro';
 import Tag from '../components/Tag.astro';
-import { formatDate, accentFor } from '../lib/format';
+import { formatDate } from '../lib/format';
 import type { Note } from '../lib/content';
 
 interface Props {
   entry: Note;
   Content: any;
+  html?: string;
 }
 
-const { entry, Content } = Astro.props;
+const { entry, Content, html } = Astro.props;
 const { title, date, tags, demo } = entry.data;
 ---
 
@@ -26,14 +28,15 @@ const { title, date, tags, demo } = entry.data;
           {demo && <span class="badge-demo">Demo</span>}
         </div>
         <div class="article__tags">
-          {tags.map((tag, i) => (
-            <Tag label={tag} accent={accentFor(i)} />
+          {html !== undefined && <a data-astro-reload class="link-arrow" href={'/studio/?source=notes/' + encodeURIComponent(entry.id)}>在 Studio 编辑副本 ↗</a>}
+          {tags.map((tag) => (
+            <Tag label={tag} />
           ))}
         </div>
       </header>
 
       <div class="prose">
-        <Content />
+        {html === undefined ? <Content /> : <Fragment set:html={html} />}
       </div>
     </div>
   </article>

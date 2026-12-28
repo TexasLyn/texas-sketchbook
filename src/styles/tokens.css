@@ -31,6 +31,23 @@
   --mint-ink: #3f6b46;
   --sky-ink: #35598a;
 
+  --coral: #ffb9a8;
+  --coral-ink: #8f3326;
+  --apricot: #ffd2a0;
+  --apricot-ink: #824209;
+  --teal: #aee7e1;
+  --teal-ink: #125c5b;
+  --rose: #f6c8dc;
+  --rose-ink: #8b305f;
+  --periwinkle: #c8d1ff;
+  --periwinkle-ink: #394a92;
+  --lime: #e1eda7;
+  --lime-ink: #465a14;
+  --sand: #ebdcc6;
+  --sand-ink: #694b28;
+  --lilac: #ebc8f2;
+  --lilac-ink: #763885;
+
   --focus: #6f5cc8;
 
   /* --- Typography ---------------------------------------- */
@@ -113,6 +130,23 @@ html[data-theme='dark'] {
   --lemon-ink: #f1dc8a;
   --mint-ink: #a9d3ad;
   --sky-ink: #a9c8ea;
+
+  --coral: #5d302b;
+  --coral-ink: #ffb3a5;
+  --apricot: #533820;
+  --apricot-ink: #ffca94;
+  --teal: #194642;
+  --teal-ink: #8aebe3;
+  --rose: #522d43;
+  --rose-ink: #ffb7d8;
+  --periwinkle: #343d61;
+  --periwinkle-ink: #bfcaff;
+  --lime: #3b4622;
+  --lime-ink: #d1e98a;
+  --sand: #4b3b2b;
+  --sand-ink: #e6cba5;
+  --lilac: #503156;
+  --lilac-ink: #ecc1ff;
 
   --focus: #a99be8;
 

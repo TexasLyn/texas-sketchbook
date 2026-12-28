@@ -10,7 +10,7 @@ import Fold from '../components/Fold.astro';
 import Sketch from '../components/Sketch.astro';
 import LatencyRace from '../components/LatencyRace.astro';
 import TransformPlayground from '../components/TransformPlayground.astro';
-import { formatDate, readingTime, accentFor } from '../lib/format';
+import { formatDate, readingTime } from '../lib/format';
 import type { Writing } from '../lib/content';
 import 'katex/dist/katex.min.css';
 
@@ -20,9 +20,10 @@ interface Props {
   prev?: Writing | null;
   next?: Writing | null;
   Content: any;
+  html?: string;
 }
 
-const { entry, headings, prev = null, next = null, Content } = Astro.props;
+const { entry, headings, prev = null, next = null, Content, html } = Astro.props;
 const { title, subtitle, date, updated, tags, demo } = entry.data;
 
 const components = {
@@ -38,7 +39,7 @@ const components = {
 <Base title={title} description={subtitle} type="article">
   <ReadingProgress />
 
-  <article class="article">
+  <article class="article" style={'--article-color:var(--' + entry.data.accent + ')'}>
     <div class="wrap">
       <header class="article__head">
         <a class="article__back" href="/writing">← Writing</a>
@@ -59,15 +60,16 @@ const components = {
         </div>
 
         <div class="article__tags">
-          {tags.map((tag, i) => (
-            <Tag label={tag} accent={accentFor(i)} />
+          {html !== undefined && <a data-astro-reload class="link-arrow" href={'/studio/?source=writing/' + encodeURIComponent(entry.id)}>在 Studio 编辑副本 ↗</a>}
+          {tags.map((tag) => (
+            <Tag label={tag} />
           ))}
         </div>
       </header>
 
       <div class="article__grid">
-        <div class="article__body prose">
-          <Content components={components} />
+        <div class:list={["article__body prose", html !== undefined && "sb-paper"]}>
+          {html === undefined ? <Content components={components} /> : <Fragment set:html={html} />}
         </div>
 
         <Toc headings={headings} />
@@ -87,7 +89,7 @@ const components = {
   const win = window as unknown as { __tocObserver?: Observer };
 
   function setupCopyButtons() {
-    document.querySelectorAll('.prose pre').forEach((node) => {
+    document.querySelectorAll('.article .prose pre').forEach((node) => {
       const pre = node as HTMLElement;
       if (pre.dataset.bound) return;
       pre.dataset.bound = '1';

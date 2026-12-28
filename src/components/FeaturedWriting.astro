@@ -1,6 +1,7 @@
 ---
 import type { Writing } from '../lib/content';
-import { formatDate, readingTime, accentFor } from '../lib/format';
+import { formatDate, readingTime } from '../lib/format';
+import { drawing } from '../studio/drawings';
 import Tag from './Tag.astro';
 import Sketch from './Sketch.astro';
 import Doodle from './Doodle.astro';
@@ -40,6 +41,7 @@ const [lead, ...rest] = posts;
 
           {lead.data.subtitle && <p class="lead__deck">{lead.data.subtitle}</p>}
 
+          {lead.id === 'studio-guide' && <div class="lead__figure guide-sketch" set:html={drawing('write')} />}
           {lead.data.sketch && (
             <div class="lead__figure">
               <Sketch name={lead.data.sketch} label={lead.data.title} />
@@ -47,8 +49,8 @@ const [lead, ...rest] = posts;
           )}
 
           <div class="lead__tags">
-            {lead.data.tags.map((tag, i) => (
-              <Tag label={tag} accent={accentFor(i)} />
+            {lead.data.tags.map((tag) => (
+              <Tag label={tag} />
             ))}
           </div>
         </article>

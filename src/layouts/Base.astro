@@ -11,6 +11,8 @@ import '../styles/components.css';
 import '../styles/prose.css';
 import '../styles/widgets.css';
 import '../styles/motion.css';
+import '../styles/paper.css';
+import '../styles/boards.css';
 
 interface Props {
   title?: string;
@@ -31,7 +33,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site ?? site.url);
     <title>{pageTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.svg?v=paper-2" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={site.title} href="/rss.xml" />
     <meta property="og:type" content={type} />
     <meta property="og:title" content={pageTitle} />

@@ -1,0 +1,131 @@
+---
+import Doodle from '../components/Doodle.astro';
+import Base from '../layouts/Base.astro';
+import { boards, boardNames, defaultMode } from '../studio/boards';
+import { components, blockHTML } from '../studio/blocks';
+import { accents } from '../lib/colors';
+import { drawing, sceneNames } from '../studio/drawings';
+import 'katex/dist/katex.min.css';
+import '../styles/studio.css';
+
+const icons = {note:'pencil',question:'bulb',number:'star',steps:'plane',compare:'axes',fold:'spiral',aside:'curve',chart:'star2'} as const;
+const pens = ['薰衣草紫','柠檬黄','薄荷绿','天空蓝','珊瑚红','杏橙','青绿','玫瑰粉','长春花蓝','青柠','沙色','丁香紫'];
+const scenes = ['起飞','灵感','实验','搭建','写字'];
+---
+<Base title="Studio" description="用 Markdown 写一本带手绘插图的数字手记。">
+  <noscript>Studio 需要 JavaScript。也可以先阅读<a href="/writing/studio-guide/">写作指南</a>。</noscript>
+  <div id="studio" inert data-pagefind-ignore data-view="split">
+    <div class="desk-top">
+      <div class="desk-files">
+        <h1>Studio</h1>
+        <select id="drafts" aria-label="本机草稿"></select>
+        <button id="fresh">＋ 新建</button>
+        <button id="import">导入</button>
+        <input hidden type="file" id="markdown" accept=".markdown,.md,.txt,text/markdown,text/plain" />
+        <button id="guide">教程副本</button>
+      </div>
+      <div class="desk-tools">
+        <span class="mode" role="group" aria-label="编辑布局">
+          <button data-mode="edit">编辑</button>
+          <button data-mode="split">双栏</button>
+          <button data-mode="preview">预览</button>
+        </span>
+        <button id="show" title="演示当前文章">▷ 演示</button>
+        <button id="export" class="strong">导出 ↗</button>
+      </div>
+    </div>
+    <div class="desk-bar">
+      <div class="format" role="group" aria-label="Markdown 工具">
+        <button id="insert" class="insert">✎ 插入组件</button>
+        <button id="board-open">手绘图解</button>
+        <button id="pen" aria-label="选择组件颜色" title="选择组件颜色"><i></i></button>
+        <button data-tool="heading" title="二级标题">H2</button>
+        <button data-tool="bold" title="加粗 (⌘B)"><b>B</b></button>
+        <button data-tool="highlight" title="高亮">高亮</button>
+        <button data-tool="link">链接</button>
+        <button data-tool="code">代码</button>
+        <button data-tool="list">列表</button>
+        <button data-tool="math">公式</button>
+        <button data-tool="table">表格</button>
+        <button id="image">图片</button>
+        <input hidden type="file" id="photo" accept="image/png,image/jpeg,image/gif,image/webp" />
+        <button data-tool="break" title="插入演示分页线">分页</button>
+      </div>
+      <a href="/writing/studio-guide/" target="_blank" rel="noopener">使用指南 ↗</a>
+    </div>
+    <div class="papers">
+      <div class="source-pane">
+        <div class="cap"><label for="source">Markdown</label><span id="count"></span></div>
+        <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off"
+          placeholder="从 # 标题 开始写，或把 .md 文件拖到这里…" disabled></textarea>
+      </div>
+      <div class="preview-pane">
+        <div class="cap">Sketchbook<span>双击组件定位原文</span><label class="sync"><input type="checkbox" id="sync" checked /> 同步滚动</label></div>
+        <div class="scroll-paper"><article id="sheet" class="prose sb-paper"></article></div>
+      </div>
+    </div>
+    <div class="desk-status">
+      <span id="status" role="status">正在打开本机草稿…</span>
+      <button id="remove">删除草稿</button>
+    </div>
+    <dialog id="library" aria-label="插入组件">
+      <form method="dialog"><h2>Sketches <small>选一个，插在光标处</small></h2><button aria-label="关闭">×</button></form>
+      <div class="inks">{accents.map((color,i) =>
+        <button data-ink={color} style={'--swatch:var(--'+color+')'} aria-label={pens[i]} title={pens[i]+' · '+color}></button>
+      )}</div>
+      <button id="open-gallery">手绘图解 · 小纸讲解、层级、分支、趋势 ↗</button>
+      <div class="block-options">
+        {Object.entries(components).filter(([key])=>key!=='art').map(([key,[name,sample,tone]])=>
+          <button data-block={key}><b><span style={'background:var(--'+tone+')'}><Doodle name={icons[key as keyof typeof icons]} draw={false}/></span>{name}</b><small>{sample.split('\n')[0]}</small></button>
+        )}
+      </div>
+      <h3>小纸的插画</h3>
+      <div class="scenes">
+        {sceneNames.map((name,i)=><button data-art={name}><Fragment set:html={drawing(name)} />{scenes[i]}</button>)}
+      </div>
+    </dialog>
+    <dialog id="gallery" aria-label="手绘图解">
+      <form method="dialog"><h2>Whiteboard <small>挑一张图，换成你的内容</small></h2><button aria-label="关闭">×</button></form>
+      <div class="wb-choices">
+        {boardNames.map(key=><button data-board={key}>
+          <span class="miniature" aria-hidden="true" set:html={blockHTML(key+' '+boards[key].tone+' '+defaultMode(key),boards[key].example)}/>
+          <span>{boards[key].name}</span>
+        </button>)}
+      </div>
+      <button id="board-sample">在新草稿中打开图解示例 ↗</button>
+    </dialog>
+    <dialog id="workshop" aria-labelledby="wb-name">
+      <form method="dialog"><h2 id="wb-name"></h2><button aria-label="取消修改">×</button></form>
+      <div class="wb-editor">
+        <div class="wb-preview-wrap"><div id="wb-preview" class="prose sb-paper"></div></div>
+        <div class="wb-settings">
+          <select id="wb-mode" aria-label="显示方式"></select>
+          <div class="inks">{accents.map((color,i)=>
+            <button data-paint={color} style={'--swatch:var(--'+color+')'} aria-label={pens[i]} title={pens[i]}></button>
+          )}</div>
+          <div id="wb-fields"></div>
+          <button id="wb-add">＋ 增加一行</button>
+          <small id="wb-error" role="status"></small>
+        </div>
+      </div>
+      <div class="wb-end"><span>修改会写回 Markdown</span><button id="wb-apply" class="strong">插入手记</button></div>
+    </dialog>
+    <dialog id="formats" aria-label="导出文稿">
+      <form method="dialog"><h2>Export <small>把这一页带走</small></h2><button aria-label="关闭">×</button></form>
+      <button data-output="md"><b>Markdown</b>可继续编辑的 .md 原稿　⌘S</button>
+      <button data-output="pdf"><b>PDF</b>打开打印窗口，选择另存为 PDF</button>
+      <button data-output="html"><b>网页</b>带字体和插画的单文件 HTML</button>
+      <button data-output="slides"><b>演讲稿</b>离线 HTML，按二级标题或分隔线翻页</button>
+    </dialog>
+    <dialog id="stage" aria-label="演讲预览"><div class="stage-page prose sb-paper sb-slide"></div>
+      <nav><button id="prev">← 上一页</button><span id="position"></span><button id="next">下一页 →</button><button id="exit">退出</button></nav>
+    </dialog>
+  </div>
+</Base>
+<script>
+  import { start } from '../studio/editor';
+  document.addEventListener('astro:page-load', () => {
+    const studio = document.getElementById('studio');
+    if (studio) start(studio);
+  });
+</script>

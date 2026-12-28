@@ -1,6 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#FAF9F6" />
-  <path d="M14 44C20 26 28 18 34 18C40 18 42 24 38 30C34 36 26 34 26 28" fill="none" stroke="#292929" stroke-width="4" stroke-linecap="round" />
-  <path d="M40 40L50 46" fill="none" stroke="#292929" stroke-width="4" stroke-linecap="round" />
-  <circle cx="48" cy="20" r="5" fill="#F9E79F" />
+  <title>小纸</title>
+  <g transform="rotate(-7 32 32)" stroke="#29232b" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8 10L44 10L53 23L52 58L8 59Z" fill="#bfa4eb"/>
+    <path d="M13 5Q27 4 42 5L57 20L56 54L12 53Z" fill="#fffdf5"/>
+    <path d="M42 5L42 20L57 20Z" fill="#dac8ff"/>
+    <path d="M24 27v4m20-4v4" stroke-width="5.5"/>
+    <path d="M28 37q6 9 12 0" fill="none"/>
+    <path d="M19 37h4m22 0h4" stroke="#ff9489" stroke-width="4"/>
+  </g>
 </svg>

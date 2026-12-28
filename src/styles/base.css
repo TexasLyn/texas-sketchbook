@@ -254,19 +254,6 @@ hr {
   rotate: -3deg;
 }
 
-.tag[data-accent='lavender'] {
-  --tag-bg: var(--lavender);
-}
-.tag[data-accent='lemon'] {
-  --tag-bg: var(--lemon);
-}
-.tag[data-accent='mint'] {
-  --tag-bg: var(--mint);
-}
-.tag[data-accent='sky'] {
-  --tag-bg: var(--sky);
-}
-
 .badge-demo {
   display: inline-flex;
   align-items: center;

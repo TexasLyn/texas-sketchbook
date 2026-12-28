@@ -20,7 +20,7 @@ import Doodle from './Doodle.astro';
   }
 
   document.addEventListener('astro:page-load', () => {
-    document.querySelectorAll('[data-theme-toggle]').forEach((button) => {
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((button) => {
       if (button.dataset.bound) return;
       button.dataset.bound = '1';
       button.addEventListener('click', toggleTheme);
